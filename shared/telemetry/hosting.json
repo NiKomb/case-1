@@ -1,0 +1,10 @@
+{
+  "siteOrigin": "https://nikomb.github.io",
+  "sitePath": "/case-1/",
+  "legacySitePath": "/dns-prototype/",
+  "repository": "NiKomb/case-1",
+  "branch": "main",
+  "apiOrigin": "https://dns-prototype.joysmashed.workers.dev",
+  "storageNamespace": "dns-pages-study-v1",
+  "journalSnapshot": false
+}

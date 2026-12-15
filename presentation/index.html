@@ -1,0 +1,662 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="../assets/shared/favicon.svg"><link rel="stylesheet" href="../shared/page-scrollbar.css"><title>DNS · Презентация · 01–20</title><style>/* DNS light colors only. Original names and values; components reference these directly. */
+:root, :host {
+  --background-brand-dark: #fc8507;
+  --background-brand-light: #fff5e9;
+  --background-brand-transparent: rgba(252, 133, 7, 0.2);
+  --background-footer-social-bg: #434242;
+  --background-info-light: #e9f6fc;
+  --background-input-gray-default: #f7f7f7;
+  --background-input-gray-disabled: #f2f2f2;
+  --background-input-gray-hover: #eeeeee;
+  --background-input-white-default: #ffffff;
+  --background-neutral-light: #eeeeee;
+  --background-primary: #f7f7f7;
+  --background-primary-inverse: #333333;
+  --background-primary-surface: #f7f7f7;
+  --background-secondary: #ffffff;
+  --background-skeleton: rgba(0, 0, 0, 0.04);
+  --background-success-main: #00be70;
+  --background-switch-bg: #d9d9d9;
+  --background-switch-circle-disabled: #afafaf;
+  --background-warning-light: #fff7da;
+  --background-warning-transparent: rgba(255, 247, 218, 0.7);
+  --background-white-transparency: rgba(255, 255, 255, 0.7);
+  --background-wobbler-green: #ebffed;
+  --background-wobbler-red: #fff0ef;
+  --button-end: #ffa218;
+  --button-start: #fc8507;
+  --controls-default-gray: #d2d1d1;
+  --controls-default-white: #ffffff;
+  --controls-disabled: #eae8e8;
+  --controls-hover-gray: var(--space-gray-10);
+  --controls-hover-orange: #ff9741;
+  --controls-icon-selected: #ffffff;
+  --controls-selected: #fc8507;
+  --effects-button-orange-shadow-20: rgba(252, 133, 7, 0.2);
+  --effects-button-white-shadow-4: rgba(0, 0, 0, 0.04);
+  --effects-overlay-modal-dark: rgba(0, 0, 0, 0.4);
+  --effects-shadow-plate-2-first: rgba(0, 0, 0, 0.4);
+  --effects-shadow-plate-floating-shadow: rgba(0, 0, 0, 0.12);
+  --icon-brand: #fc8507;
+  --icon-brand-main: #ffa319;
+  --icon-error: #ff544b;
+  --icon-hover: #919090;
+  --icon-primary: #a7a5a5;
+  --icon-primary-inverse: #ffffff;
+  --icon-secondary: #bbbbbb;
+  --icon-selected: #333333;
+  --icon-success-dark: #30b25d;
+  --icon-success-main: #41d172;
+  --jupiter-orange-200: #fc8507;
+  --jupiter-orange-300: #df7400;
+  --space-gray-0: #ffffff;
+  --space-gray-5: #f7f7f7;
+  --space-gray-10: #eeeeee;
+  --space-gray-25: #eae8e8;
+  --space-gray-50: #d2d1d1;
+  --space-gray-100: #bbbbbb;
+  --space-gray-200: #a7a5a5;
+  --space-gray-300: #919090;
+  --space-gray-400: #7d7c7c;
+  --space-gray-500: #696868;
+  --space-gray-600: #4e4e4e;
+  --space-gray-700: #434242;
+  --space-gray-800: #333333;
+  --space-gray-900: #1f2020;
+  --space-gray-1000: #181717;
+  --star-yellow-50: #ffca48;
+  --stroke-border: #d2d1d1;
+  --stroke-border-brand: #fc8507;
+  --stroke-border-brand-hover: #ff9741;
+  --stroke-border-hover: #a7a5a5;
+  --stroke-border-indicator-gray: #f7f7f7;
+  --stroke-border-indicator-white: #ffffff;
+  --stroke-border-light: #eeeeee;
+  --stroke-divider-footer: #4e4e4e;
+  --stroke-divider-light: #eae8e8;
+  --sunny-yellow-100: #ffa218;
+  --text-brand: #fc8507;
+  --text-brand-hover: #ff9741;
+  --text-disabled: #bbbbbb;
+  --text-error: #ff544b;
+  --text-input-default: #7d7c7c;
+  --text-input-disabled: #a7a5a5;
+  --text-link: #007de3;
+  --text-primary: #333333;
+  --text-primary-inverse: #ffffff;
+  --text-secondary: #4e4e4e;
+  --text-tertiary: #7d7c7c;
+  --text-wobbler-green: #00be70;
+  --transparency-dark-dark-10: rgba(0, 0, 0, 0.1000);
+  --transparency-dark-dark-15: rgba(0, 0, 0, 0.1500);
+  --transparency-dark-dark-2: #00000005;
+  --transparency-dark-dark-4: rgba(0, 0, 0, 0.0400);
+  --transparency-dark-dark-8: rgba(0, 0, 0, 0.0800);
+  --transparency-white-10: rgba(255, 255, 255, 0.1000);
+  --transparency-white-24: rgba(255, 255, 255, 0.2400);
+  --uranian-blue-700: #00437c;
+}
+/* One font and eight approved recipes for every live page and shared component. */
+@font-face{font-family:'PT Sans';src:url(../assets/shared/pt-sans-cyrillic-normal.woff2) format('woff2');font-display:swap;font-weight:400;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:'PT Sans';src:url(../assets/shared/pt-sans-cyrillic-bold.woff2) format('woff2');font-display:swap;font-weight:700;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:'PT Sans';src:url(../assets/shared/pt-sans-latin-normal.woff2) format('woff2');font-display:swap;font-weight:400;unicode-range:U+0000-024F}
+@font-face{font-family:'PT Sans';src:url(../assets/shared/pt-sans-latin-bold.woff2) format('woff2');font-display:swap;font-weight:700;unicode-range:U+0000-024F}
+@font-face{font-family:'PT Sans';src:url(../assets/shared/pt-sans-currency-normal.woff2) format('woff2');font-display:swap;font-weight:400;unicode-range:U+20BD}
+@font-face{font-family:'PT Sans';src:url(../assets/shared/pt-sans-currency-bold.woff2) format('woff2');font-display:swap;font-weight:700;unicode-range:U+20BD}
+:root {
+  --type-family: 'PT Sans', Arial, sans-serif;
+  --type-style: normal;
+  --type-h1-size: 32px;
+  --type-h1-line-height: 36px;
+  --type-h1-weight: 700;
+  --type-h1: var(--type-style) var(--type-h1-weight) var(--type-h1-size)/var(--type-h1-line-height) var(--type-family);
+  --type-h2-size: 20px;
+  --type-h2-line-height: 26px;
+  --type-h2-weight: 700;
+  --type-h2: var(--type-style) var(--type-h2-weight) var(--type-h2-size)/var(--type-h2-line-height) var(--type-family);
+  --type-h3-size: 18px;
+  --type-h3-line-height: 24px;
+  --type-h3-weight: 700;
+  --type-h3: var(--type-style) var(--type-h3-weight) var(--type-h3-size)/var(--type-h3-line-height) var(--type-family);
+  --type-body-strong-size: 16px;
+  --type-body-strong-line-height: 22px;
+  --type-body-strong-weight: 700;
+  --type-body-strong: var(--type-style) var(--type-body-strong-weight) var(--type-body-strong-size)/var(--type-body-strong-line-height) var(--type-family);
+  --type-body-size: 16px;
+  --type-body-line-height: 22px;
+  --type-body-weight: 400;
+  --type-body: var(--type-style) var(--type-body-weight) var(--type-body-size)/var(--type-body-line-height) var(--type-family);
+  --type-body-small-size: 14px;
+  --type-body-small-line-height: 20px;
+  --type-body-small-weight: 400;
+  --type-body-small: var(--type-style) var(--type-body-small-weight) var(--type-body-small-size)/var(--type-body-small-line-height) var(--type-family);
+  --type-body-small-strong-size: 14px;
+  --type-body-small-strong-line-height: 20px;
+  --type-body-small-strong-weight: 700;
+  --type-body-small-strong: var(--type-style) var(--type-body-small-strong-weight) var(--type-body-small-strong-size)/var(--type-body-small-strong-line-height) var(--type-family);
+  --type-caption-size: 12px;
+  --type-caption-line-height: 16px;
+  --type-caption-weight: 400;
+  --type-caption: var(--type-style) var(--type-caption-weight) var(--type-caption-size)/var(--type-caption-line-height) var(--type-family);
+}
+
+:where(body), :host { font: var(--type-body); font-synthesis: none; }
+:where(button, input, select, textarea) { font: inherit; }
+:where(h1), .type-h1 { font: var(--type-h1); }
+:where(h2), .type-h2 { font: var(--type-h2); }
+:where(h3), .type-h3 { font: var(--type-h3); }
+:where(h4, h5, h6, strong, b), .type-body-strong { font: var(--type-body-strong); }
+.type-body { font: var(--type-body); }
+.type-body-small { font: var(--type-body-small); }
+.type-body-small-strong { font: var(--type-body-small-strong); }
+:where(small), .type-caption { font: var(--type-caption); }
+:where(code, pre, kbd, samp) { font: var(--type-body-small); }
+:where(em, i) { font-style: var(--type-style); }
+@font-face{font-family:'DNS Icons';src:url(../assets/shared/dns-header-icons.woff2) format('woff2');font-weight:400;font-style:normal;font-display:block}:root{--spaces-semantic-tiny-4px:4px;--spaces-semantic-small-8px:8px;--spaces-semantic-medium-12px:12px;--spaces-semantic-large-16px:16px;--spaces-semantic-xl-20px:20px;--spaces-semantic-xxl-24px:24px;--spaces-semantic-xxxl-28px:28px;--spaces-semantic-4xl-32px:32px;--spaces-semantic-5xl-40px:40px;--spaces-semantic-huge-100px:100px;--spaces-semantic-extra_huge-120px:120px;--spaces-semantic-6xl-60px:60px;--spaces-semantic-content_margin-270px:270px;--spaces-static-4:4px;--spaces-static-8:8px;--spaces-static-12:12px;--spaces-static-16:16px;--spaces-static-20:20px;--spaces-static-24:24px;--spaces-static-28:28px;--spaces-static-32:32px;--spaces-static-40:40px;--spaces-static-60:60px;--spaces-static-100:100px;--spaces-static-120:120px;--spaces-static-270:270px;}/* Composition contract: COMPOSITION.md. Colors and type come from shared/;
+   DNS spaces are imported by build.py. Geometry is fixed to 1920×1080. */
+:root {
+  --deck-scale:2;
+  --deck-brand-gradient:linear-gradient(90deg,var(--button-start),var(--button-end));
+  --deck-title-size:calc(var(--type-h1-size)*var(--deck-scale));
+  --deck-title-line:calc(var(--type-h1-line-height)*var(--deck-scale));
+  --deck-copy-size:calc(var(--type-body-size)*var(--deck-scale));
+  --deck-copy-line:calc(var(--type-body-line-height)*var(--deck-scale));
+  --deck-title:var(--type-style) var(--type-h1-weight) var(--deck-title-size)/var(--deck-title-line) var(--type-family);
+  --deck-accent:var(--type-style) var(--type-h2-weight) calc(var(--type-h2-size)*var(--deck-scale))/calc(var(--type-h2-line-height)*var(--deck-scale)) var(--type-family);
+  --deck-caption:var(--type-style) var(--type-caption-weight) calc(var(--type-caption-size)*var(--deck-scale))/calc(var(--type-caption-line-height)*var(--deck-scale)) var(--type-family);
+  --deck-copy:var(--type-style) var(--type-body-weight) var(--deck-copy-size)/var(--deck-copy-line) var(--type-family);
+  --deck-inset:calc(var(--spaces-static-32)*var(--deck-scale));
+  --deck-caption-gap:var(--spaces-static-16);
+  --deck-item-gap:var(--spaces-static-24);
+  --deck-group-gap:calc(var(--spaces-static-24)*var(--deck-scale));
+  --deck-section-gap:calc(var(--spaces-static-32)*var(--deck-scale));
+  --deck-header-gap:var(--spaces-static-16);
+  --deck-content-gap:var(--spaces-static-32);
+  --deck-card-padding:var(--spaces-static-32);
+  --deck-card-gap:var(--spaces-static-24);
+  --deck-text-gap:var(--spaces-static-16);
+  --deck-radius:var(--spaces-static-24);
+  --deck-border:1px;
+  --deck-shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--background-primary);color:var(--text-primary);font:var(--deck-copy);font-synthesis:none}
+.slide{
+  --deck-copy:var(--type-style) var(--type-body-weight) var(--deck-copy-size)/var(--deck-copy-line) var(--type-family);
+  width:1920px;height:1080px;position:relative;padding:var(--deck-inset);overflow:hidden;
+  display:flex;flex-direction:column;gap:var(--deck-content-gap);font:var(--deck-copy);
+  background:var(--background-primary);break-after:page;page-break-after:always;
+}
+.slide-header{display:grid;gap:var(--deck-header-gap)}
+.eyebrow{min-height:calc(var(--spaces-static-20)*2);align-items:center;display:flex;justify-content:space-between;color:var(--text-secondary);font:var(--deck-caption)}
+h1{font:var(--deck-title);margin:0;letter-spacing:0}
+h2,h3,strong{font:var(--deck-accent);margin:0}
+figcaption{font:var(--deck-caption);margin:0}
+p{font:var(--deck-copy);margin:0}
+.intro,.slide-footer,.caption{color:var(--text-secondary)}
+.dense .intro,.dense .takeaway{font:var(--deck-caption)}
+.slide-body{flex:1;min-height:0;display:grid;align-content:start;gap:var(--deck-item-gap)}
+.cards{display:grid;gap:var(--deck-card-gap);align-content:start;align-items:start;min-height:0}
+.card,.hypothesis,.metric{padding:var(--deck-card-padding);background:var(--background-secondary);border-radius:var(--deck-radius);min-width:0}
+.card,.hypothesis{display:flex;flex-direction:column;gap:var(--deck-text-gap);justify-content:flex-start}
+.card p{max-width:65ch}
+.hypothesis-tags{display:flex;flex-wrap:wrap;gap:var(--spaces-static-8)}
+.hypothesis-tag{display:inline-flex;padding:var(--spaces-static-8) var(--spaces-static-16);border-radius:var(--spaces-static-16);background:var(--background-primary);color:var(--text-secondary);font:var(--deck-caption)}
+.takeaway{padding:0;font:var(--deck-copy);color:var(--text-primary)}
+.slide-footer,.caption{font:var(--deck-caption)}
+.dense{--deck-card-padding:var(--spaces-static-16);--deck-text-gap:var(--spaces-static-8)}
+.grid-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slide-2 .slide-body,.slide-5 .slide-body,.slide-7 .slide-body,.slide-10 .slide-body,.slide-11 .slide-body{width:50%}
+.slide-2 .intro,.slide-5 .intro,.slide-7 .intro,.slide-10 .intro,.slide-11 .intro{max-width:50%}
+.slide-3 .slide-body{gap:var(--spaces-static-16)}
+.slide-3 .cards{grid-template-rows:repeat(4,1fr);align-items:stretch}
+.slide-4 .cards{grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch}
+.slide-4 .card{grid-column:span 2}.slide-4 .card:nth-child(-n+2){grid-column:span 3}
+.slide-6 .cards,.slide-9 .cards{grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch}
+.slide-6 .card,.slide-9 .card{grid-column:span 2}
+.slide-6 .card:nth-child(n+4),.slide-9 .card:nth-child(n+4){grid-column:span 3}
+.evidence{margin:0;overflow:hidden;border-radius:var(--deck-radius);border:var(--deck-border) solid var(--stroke-divider-light);background:var(--background-secondary);box-shadow:var(--deck-shadow)}
+.evidence img{display:block;width:100%;height:100%;object-fit:contain}
+.session-evidence{height:calc(var(--spaces-static-120)*2)}
+.competitor-layout{display:grid;grid-template-columns:3fr 2fr;gap:var(--deck-group-gap);height:calc(var(--spaces-static-100)*6);min-height:0}
+.competitor-layout .cards{gap:var(--deck-item-gap)}.competitor-layout .evidence{min-height:0}
+.cover .slide-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--deck-group-gap);align-items:center;height:100%;align-content:stretch}
+.cover-copy{display:flex;flex-direction:column;gap:var(--deck-group-gap);align-self:center}
+.cover h1{font:var(--deck-title)}
+.deck-illustration{margin:0;min-width:0;align-self:center}
+.deck-illustration img{display:block;width:100%;height:auto;object-fit:contain}
+.cover .deck-illustration{width:calc(100% + var(--spaces-static-40)*4);margin-left:calc(var(--spaces-static-40)*-4)}
+.illustrated .deck-illustration{position:absolute;left:calc(50% + var(--deck-group-gap));right:var(--deck-inset);top:calc(var(--spaces-static-120)*3);height:calc(var(--spaces-static-100)*5);display:grid;align-items:center;pointer-events:none}
+.illustrated .deck-illustration img{max-height:100%;width:100%;object-fit:contain}
+.pair-layout{display:grid;grid-template-columns:calc(var(--spaces-static-40)*8) minmax(0,1fr);gap:var(--deck-group-gap);min-height:0}
+.hypothesis{align-self:start}
+.pair{display:flex;flex-direction:column;gap:var(--deck-item-gap);align-items:flex-end;min-height:0}
+.figure{position:relative;margin:0;max-width:100%}
+figcaption{margin:0 0 var(--deck-caption-gap);color:var(--text-primary)}
+.pair figcaption{position:absolute;right:calc(100% + var(--deck-caption-gap));top:0;width:calc(var(--spaces-static-40)*2);margin:0}
+.capture-frame{border:var(--deck-border) solid var(--stroke-divider-light);border-radius:var(--deck-radius);box-shadow:var(--deck-shadow);background:var(--background-primary);overflow:hidden}
+.capture-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.hypothesis.wide{display:grid;grid-template-columns:auto 1fr;gap:var(--deck-item-gap)}
+.hypothesis.wide h2{white-space:nowrap}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:var(--deck-card-gap) var(--deck-item-gap);align-items:start;justify-items:start}
+.story .figure:nth-child(even){justify-self:end}
+.chain-slide .slide-body{gap:var(--deck-item-gap)}
+.additional-slide{--deck-content-gap:var(--deck-section-gap)}
+.additional{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--spaces-static-32)*10 + var(--spaces-static-12));gap:var(--deck-group-gap);align-items:start}
+.additional>div{display:flex;flex-direction:column;gap:var(--deck-item-gap);align-items:start}
+.additional .figure figcaption{position:absolute;bottom:calc(100% + var(--deck-caption-gap));margin:0}
+.results-slide .slide-body{align-content:stretch;grid-template-rows:1fr 1fr auto;gap:var(--deck-group-gap)}
+.results-lead{display:grid;grid-template-columns:1fr 1fr;gap:var(--deck-group-gap);align-items:center}
+.fact{padding:var(--spaces-static-32);background:var(--background-secondary);border-radius:var(--deck-radius)}
+.fact strong{font:var(--deck-accent)}.fact p{margin-top:var(--deck-text-gap)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--deck-item-gap)}
+.metric{display:flex;flex-direction:column;justify-content:center;gap:var(--deck-item-gap);padding:var(--spaces-static-32)}
+.metric h2{font:var(--deck-accent)}
+.results-footer{display:flex;justify-content:space-between;color:var(--text-secondary);font:var(--deck-caption)}
+@page{size:1920px 1080px;margin:0}
+@media print{html,body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* First five: fixed token roles; geometry follows the supplied references. */
+.slide-1 .slide-body{display:block;position:static}
+.slide-1 .cover-copy{position:relative;z-index:1;width:880px;margin-top:var(--deck-content-gap);gap:var(--deck-content-gap)}
+.slide-1 h1{max-width:760px}
+.slide-1 .cover-copy>p{max-width:720px}
+.slide-1 .deck-illustration{position:absolute;left:920px;top:250px;width:1000px;height:830px;margin:0;overflow:hidden;pointer-events:none}
+.slide-1 .deck-illustration img{width:1320px;max-width:none;height:auto}
+.slide-2 .slide-body{width:calc(50% - var(--deck-group-gap)/2)}
+.slide-2 .intro{max-width:calc(50% - var(--deck-group-gap)/2);font:var(--deck-caption)}
+.slide-2 .card{padding:var(--deck-card-padding);gap:var(--deck-text-gap)}
+.slide-2 .deck-illustration{position:absolute;left:1040px;top:300px;width:880px;height:710px;overflow:hidden;pointer-events:none}
+.slide-2 .deck-illustration img{width:1120px;max-width:none;height:auto}
+.slide-3 .intro{font:var(--deck-caption)}
+.slide-3 .cards{gap:var(--deck-item-gap) var(--deck-group-gap);grid-template-rows:none;align-items:start}
+.slide-3 .card{padding:0;background:transparent;border-radius:0;gap:var(--deck-text-gap)}
+.slide-3 .card:last-child{grid-column:1 / -1}
+.slide-3 .takeaway{font:var(--deck-caption);color:var(--text-secondary)}
+.slide-4 .intro{font:var(--deck-caption)}
+.slide-4 .cards{gap:var(--deck-item-gap)}
+.slide-4 .card{padding:var(--deck-card-padding);gap:var(--deck-text-gap)}
+.slide-4 .card:nth-child(n+3){background:transparent;padding:var(--deck-content-gap) 0 0;border-radius:0;border-top:1px solid var(--stroke-divider-light)}
+.slide-4 .takeaway{font:var(--deck-caption);max-width:1600px}
+.slide-5 .slide-body{width:100%;gap:var(--deck-group-gap)}
+.slide-5 .intro{display:none}
+.audit-flow{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr) 52px) minmax(0,1fr);column-gap:var(--deck-item-gap);align-items:start}
+.audit-flow li{display:contents}
+.audit-step{display:flex;flex-direction:column;gap:var(--spaces-static-8);width:100%;padding:var(--deck-item-gap);background:var(--background-secondary);border-radius:var(--deck-radius)}
+.audit-chevron{height:calc(var(--type-h2-line-height)*var(--deck-scale));margin-top:0;display:grid;place-items:center;align-self:center;color:var(--text-secondary)}
+.audit-chevron::before{content:'\e259';display:block;font:var(--deck-accent);font-family:'DNS Icons';font-weight:400;transform:rotate(-90deg)}
+.audit-flow .step{font:var(--deck-accent);color:var(--text-secondary)}
+.audit-flow p{font:var(--deck-caption);max-width:220px}
+.slide-5 .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--deck-item-gap);align-items:start}
+.slide-5 .card{padding:var(--deck-card-padding);gap:var(--deck-text-gap)}
+.slide-5 .takeaway{max-width:1400px}
+
+/* Source inventories use the caption role; observations retain body text. */
+.slide-4 .cards{min-height:auto}
+.slide-4 .card:nth-child(-n+2) p{font:var(--deck-caption)}
+.illustrated .card{padding:0;background:transparent;border-radius:0}
+.slide-7 .cards{gap:var(--deck-text-gap)}
+
+.hypothesis.wide{padding:0;background:transparent}
+.story{row-gap:var(--deck-text-gap)}
+
+/* Content tiles and a restrained existing DNS brand treatment. */
+.slide-2 .intro,.slide-3 .intro,.slide-4 .intro{font:var(--deck-copy)}
+.slide-3 .hypothesis-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--deck-item-gap)}
+.slide-3 .hypothesis-tiles .card{grid-column:auto;padding:var(--deck-card-padding);background:var(--background-secondary);border-radius:var(--deck-radius);gap:var(--deck-text-gap)}
+.hypothesis-tiles ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--deck-item-gap);font:var(--deck-copy)}
+.hypothesis-tiles li+li{padding-top:var(--deck-item-gap);border-top:1px solid var(--stroke-divider-light)}
+.slide-3 .takeaway,.slide-4 .takeaway{font:var(--deck-copy);color:var(--text-primary)}
+.slide-4 .card:nth-child(-n+2) p{font:var(--deck-copy)}
+.slide-4 .card:nth-child(-n+2) h2{align-self:start;padding:var(--spaces-static-8) var(--spaces-static-16);border-radius:var(--spaces-static-8);background-color:var(--background-brand-dark);background-image:var(--deck-brand-gradient);color:var(--text-primary-inverse)}
+.slide-4 .card:nth-child(n+3){background:var(--background-secondary);padding:var(--deck-card-padding);border:0;border-radius:var(--deck-radius)}
+
+/* Russian prose: balanced headings and browser-supported pretty paragraphs. */
+h1,h2{text-wrap:balance}
+p,.hypothesis-tiles li{text-wrap:pretty}
+
+.slide-3{--deck-card-padding:var(--spaces-static-32)}
+
+/* Slides 06–18: the same four recipes, surfaces and spacing roles. */
+.revised .slide-body{width:100%;gap:var(--deck-item-gap)}
+.revised .intro{max-width:100%;font:var(--deck-copy)}
+.revised .cards{gap:var(--deck-item-gap)}
+.revised .cards .card{grid-column:auto;padding:var(--spaces-static-32);gap:var(--spaces-static-16);background:var(--background-secondary);border-radius:var(--deck-radius)}
+.revised .takeaway{font:var(--deck-copy)}
+.content-split{display:grid;grid-template-columns:1fr 1fr;gap:var(--deck-group-gap);align-items:start}
+.side-stack{display:grid;gap:var(--deck-item-gap);align-content:start;min-width:0}
+.side-stack .deck-illustration{width:100%;height:320px;display:block;overflow:hidden}
+.side-stack .deck-illustration img{max-height:100%;height:100%;width:100%;object-fit:contain}
+.side-stack .evidence{height:520px}
+.slide-6.revised .research-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.slide-6.revised .research-grid .card{grid-column:span 2}
+.slide-6.revised .research-grid .card:nth-child(n+4){grid-column:span 3}
+.slide-9.revised .research-grid,.test-route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--deck-item-gap)}
+.slide-9.revised .deck-illustration{width:100%;height:260px;overflow:hidden;align-self:start}
+.slide-9.revised .deck-illustration img{width:100%;height:auto}
+.slide-10.revised .side-stack .deck-illustration{height:480px}
+.slide-11.revised .research-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.test-route .card{background:transparent;border:1px solid var(--stroke-divider-light)}
+.solution-pair{display:grid;grid-template-columns:400px minmax(0,1fr);gap:var(--deck-group-gap);align-items:start;min-height:0}
+.solution-copy{display:grid;gap:var(--deck-item-gap)}
+.revised .hypothesis{padding:var(--spaces-static-32);gap:var(--spaces-static-16)}
+.revised .pair{gap:var(--deck-item-gap);align-items:flex-end}
+.revised .pair figcaption{width:80px}
+.material-stack{display:grid;gap:var(--deck-item-gap);justify-items:end}
+.material-stack .figure{max-width:100%}
+.elements-layout{display:grid;grid-template-columns:320px minmax(0,1fr) 320px;gap:var(--deck-group-gap);align-items:start}
+.quick-stack{display:grid;gap:var(--deck-group-gap);justify-items:start}
+.elements-layout .figure{max-width:none}
+.elements-layout .cards .card{padding:var(--spaces-static-24)}
+.overview-layout{display:grid;grid-template-columns:1fr 600px;gap:var(--deck-group-gap);align-items:start}
+.funnel{display:grid;grid-template-columns:1fr 1fr;gap:var(--deck-item-gap)}
+.funnel .card{padding:var(--spaces-static-32);gap:var(--spaces-static-16)}
+.overview-layout .deck-illustration{height:520px}
+.brand-fact{align-self:start;padding:var(--spaces-static-8) var(--spaces-static-16);border-radius:var(--spaces-static-8);background-color:var(--background-brand-dark);background-image:var(--deck-brand-gradient);color:var(--text-primary-inverse);font:var(--deck-accent)}
+.result-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.result-limits{grid-template-columns:1fr 1fr}
+.slide-20 .side-stack .deck-illustration{height:380px}
+
+.session-focus{height:504px;max-width:896px;background:transparent;border:0;border-radius:var(--deck-radius);box-shadow:none;overflow:hidden}
+.session-focus img{width:100%;height:100%;object-fit:contain}
+.session-focus+.caption{margin-top:var(--spaces-static-16)}
+.path-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:var(--spaces-static-16)}
+.path-steps li{display:flex;align-items:flex-start}
+.path-steps span{font:var(--deck-accent);color:var(--text-secondary)}
+.path-steps p{font:var(--deck-caption)}
+.funnel{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lead-result{grid-column:1 / -1}
+
+.slide-6.revised .content-split .cards{grid-template-columns:1fr}
+.overview-layout .deck-illustration{height:480px}
+
+.slide-7 .side-stack .deck-illustration{height:380px;overflow:visible}
+.slide-7 .side-stack .deck-illustration img{width:100%;height:100%;object-fit:contain}
+.slide-9.revised .deck-illustration{height:300px}
+.slide-9.revised .deck-illustration img{width:100%;height:100%;object-fit:contain}
+.journal-questions{margin:0;padding:0;list-style:none;display:grid;gap:var(--deck-item-gap);font:var(--deck-copy)}
+.journal-questions li{padding-left:var(--spaces-static-24);position:relative}
+.journal-questions li::before{content:'•';position:absolute;left:0;color:var(--text-secondary)}
+.journal-slide .figure{justify-self:end}
+
+/* Slide 09: the explanation remains above the intentional lower-edge crop. */
+.slide-9.revised .slide-body{position:static}
+.slide-9.revised .takeaway{position:relative;z-index:1;max-width:1500px}
+.slide-9.revised .deck-illustration{position:absolute;left:64px;right:64px;bottom:0;width:auto;height:360px;margin:0;overflow:hidden;pointer-events:none}
+.slide-9.revised .deck-illustration img{position:absolute;left:0;top:0;width:100%;height:auto;max-height:none;object-fit:initial}
+
+/* Slide 10: full pattern with the explicitly requested overlapping text card. */
+.slide-10.revised .side-stack{position:relative;height:700px}
+.slide-10.revised .side-stack .deck-illustration{position:absolute;right:0;top:calc(var(--deck-section-gap)*-2 - var(--spaces-static-16));width:960px;height:640px;overflow:visible;pointer-events:none}
+.slide-10.revised .side-stack .deck-illustration img{width:100%;height:100%;object-fit:contain;max-height:none}
+.slide-10.revised .content-split>.cards{position:relative;z-index:1}
+.slide-10.revised .side-stack>.card{position:absolute;left:var(--deck-section-gap);right:0;bottom:0;z-index:1}
+
+/* Six supplied session captures, with respondent avatars. */
+.slide-6.revised .content-split{grid-template-columns:minmax(0,1fr) 688px}
+.sessions-collage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--spaces-static-8);padding:var(--spaces-static-16);border-radius:var(--deck-radius);background:var(--background-secondary)}
+.session-shot,.session-slot{margin:0;aspect-ratio:16/9;overflow:hidden;border-radius:calc(var(--deck-radius) - var(--spaces-static-16));background:var(--background-primary)}
+.session-shot{display:grid;place-items:center;min-height:0}
+.session-shot img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:inherit}
+.session-shot button{display:block;width:100%;height:100%;min-height:0;padding:0;border:0;background:transparent;cursor:zoom-in;border-radius:inherit}
+.session-shot button:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+.session-slot{display:grid;place-items:center;border:1px solid var(--stroke-divider-light);text-align:center}
+.sessions-collage+.caption{margin-top:var(--spaces-static-16)}
+
+/* Slide 07: top-aligned card, illustration below and behind it. */
+.slide-7.revised .side-stack{position:relative;height:660px}
+.slide-7.revised .side-stack .deck-illustration{position:relative;height:660px;overflow:visible}
+.slide-7.revised .side-stack .deck-illustration img{position:absolute;left:300px;bottom:0;width:684px;height:600px;max-height:none;object-fit:contain}
+.slide-7.revised .side-stack>.card{position:absolute;left:0;right:0;top:0;z-index:1}
+
+/* The current full wording of hypothesis 2 needs a wider text column. */
+.slide-13 .solution-pair{grid-template-columns:600px minmax(0,1fr)}
+
+/* Slide 16: one primary metric per hypothesis; explanatory text stays in cards. */
+.slide-17 .overview-layout{grid-template-columns:minmax(0,1fr) 720px}
+.slide-17 .funnel{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slide-17 .lead-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--spaces-static-32);align-items:center}
+.lead-value{display:grid;gap:var(--spaces-static-16);align-content:start}
+.lead-value .brand-fact{justify-self:start}
+.slide-17 .overview-layout .deck-illustration{height:680px}
+
+/* Slide 19: the enlarged component kit sits behind the top card. */
+.slide-20 .side-stack{position:relative;height:700px}
+.slide-20 .side-stack .deck-illustration{position:relative;height:700px;overflow:visible}
+.slide-20 .side-stack .deck-illustration img{position:absolute;left:calc(var(--spaces-static-32)*-1);bottom:0;width:calc(100% + var(--deck-section-gap));height:640px;max-height:none;object-fit:contain}
+.slide-20 .side-stack>.card{position:absolute;left:0;right:0;top:0;z-index:1}
+
+/* Shared composition: slide 02 is the visual source for the kit on slide 19. */
+.slide-2 .deck-illustration,.slide-20 .deck-illustration{position:absolute;left:992px;top:348px;width:928px;height:732px;margin:0;overflow:hidden;pointer-events:none}
+.slide-2 .deck-illustration img,.slide-20 .deck-illustration img{position:static;left:auto;bottom:auto;width:1120px;height:630px;max-width:none;max-height:none;object-fit:contain}
+
+/* Slide 15: wider text column; central UI moves right. */
+.slide-15 .elements-layout{grid-template-columns:416px minmax(0,1fr) 320px;column-gap:var(--spaces-static-32)}
+.slide-15 .elements-layout .cards .card{padding:var(--spaces-static-24)}
+
+.slide-17 .slide-body{gap:var(--spaces-static-16)}
+
+/* Slides 12/14: arrows point to the added UI, following supplied references. */
+.change-arrow{position:absolute;width:90px;height:98px;color:var(--background-brand-dark);overflow:visible;pointer-events:none}
+.filter-reference{position:relative;display:grid;gap:8px}
+.filter-arrow{left:calc(100% + 8px);top:64px;transform:scaleX(-1)}
+.slide-12 .compare-arrow{left:calc(75% - 88px);top:30px;transform:rotate(90deg);transform-origin:88px 86px}
+.slide-14 .articles-arrow{left:-66px;top:24px}
+
+.filter-states{display:grid;gap:0;border:var(--deck-border) solid var(--stroke-divider-light);border-radius:var(--deck-radius);overflow:hidden}
+.filter-states .capture-frame{border:0;border-radius:0}
+/* Adjacent captures each include background padding; collapse the duplicate. */
+.filter-states .figure + .figure{margin-top:calc(-1 * var(--spaces-static-16))}
+.slide-14 .solution-pair{grid-template-columns:560px minmax(0,1fr)}
+
+.slide-13 .return-arrow{left:-70px;top:64px}
+
+/* An excluded interaction: evidence beside the retained UI states. */
+.discarded-layout{display:grid;grid-template-columns:640px minmax(0,1fr);gap:var(--deck-group-gap);align-items:start}
+.discarded-copy{display:grid;gap:var(--deck-text-gap)}
+.discarded-captures{display:grid;gap:var(--deck-text-gap);align-content:start}
+.discarded-captures .discarded-capture-image{border-radius:var(--deck-radius);clip-path:inset(var(--capture-top) var(--capture-inset) var(--capture-inset) round var(--capture-inset))}
+.discarded-switch-pair{position:relative;display:flex;gap:var(--deck-item-gap);align-items:flex-start}
+.discarded-switch-pair .switch-active .capture-frame{background:var(--background-secondary)}
+.switch-active .capture-frame{display:grid;align-items:center}
+.switch-active-image{height:auto!important;clip-path:inset(var(--switch-inset) round var(--switch-radius))}
+.discarded-switch-arrow{position:absolute;top:-48px;width:90px;height:98px;color:var(--background-brand-dark);overflow:visible;pointer-events:none;transform:scaleX(-1)}
+.article-lightbox { position: fixed; inset: 0; margin: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; padding: 0 80px; border: 0; border-radius: 0; background: transparent; color: white; overflow: hidden; }
+.article-lightbox[open] { display: flex; }
+.article-lightbox::backdrop { background: rgba(0,0,0,.8); }
+.article-lightbox-thumbnails { flex: 0 0 143px; height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 6px; scrollbar-width: none; }
+.article-lightbox-thumbnails::-webkit-scrollbar { display: none; }
+.article-lightbox-thumbnail { display: block; width: 127px; height: 127px; margin: 2px; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: rgba(125,125,125,.7); }
+.article-lightbox-thumbnail[aria-current="true"] { border-color: var(--club-action); }
+.article-lightbox-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+.article-lightbox-stage { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+.article-lightbox-image { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+.article-lightbox-counter { position: absolute; top: 96px; left: 10px; padding: 4px 8px; border-radius: 8px; background: black; color: white; font: var(--type-body-small); }
+.article-lightbox-previous, .article-lightbox-next { position: absolute; top: calc(50% - 27px); width: 40px; height: 54px; font: 54px/44px Arial,sans-serif; color: white; }
+.article-lightbox-previous svg, .article-lightbox-next svg { width: 20px; height: 34px; }
+.article-lightbox-previous { left: 10px; }
+.article-lightbox-next { right: 10px; }
+.article-lightbox-close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; font: 32px/40px Arial,sans-serif; color: white; }
+@media(max-width:600px) {
+  .article-lightbox { padding-inline: 42px; }
+  .article-lightbox-thumbnails { flex-basis: 76px; padding: 4px; }
+  .article-lightbox-thumbnail { width: 64px; height: 64px; }
+  .article-lightbox-counter { top: 60px; }
+  .article-lightbox-previous { left: 0; } .article-lightbox-next { right: 0; }
+}
+/* Screen-only framing keeps the 1920×1080 composition and printable full deck. */
+.article-lightbox{box-sizing:border-box;--club-action:#fc8507}
+.article-lightbox button{padding:0;border:0;background:transparent;cursor:pointer}
+.article-lightbox .article-lightbox-thumbnail{border:2px solid transparent;background:rgba(125,125,125,.7)}
+.article-lightbox .article-lightbox-thumbnail[aria-current="true"]{border-color:var(--club-action)}
+.article-lightbox button:focus-visible{outline:2px solid white;outline-offset:-2px}
+@media screen {
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--background-neutral-light)}
+  .slide{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%) scale(var(--deck-fit,1));transform-origin:center}
+  .slide[hidden]{display:none}
+  .deck-preparing .slide{visibility:hidden}
+}
+@media print {
+  .slide[hidden]{display:flex}
+}
+</style><noscript><style>img[data-deck-src]{display:none}</style></noscript><script>document.documentElement.classList.add("deck-preparing");</script></head><body><section class="slide slide-1 cover" data-slide="1"><header class="slide-header"><div class="eyebrow">Продуктовый кейс · DNS<span>01</span></div></header><div class="slide-body"><div class="cover-copy"><h1>Как помочь выбрать комплектующее для сборки ПК</h1><p>Сравнение вариантов и материалы Клуба DNS в момент выбора</p><p class="slide-footer">Конфигуратор ПК · исследование и гипотеза решения</p></div><figure class="deck-illustration"><img data-asset="assets/illustrations/object-motherboard-satin-tiltshift-v1.png" decoding="async" data-deck-src="../assets/presentation/optimized/05b9de3e1b1a4cb1.png" alt="Материнская плата: белый сатиновый 3D с оранжевыми акцентами"><noscript><img data-asset="assets/illustrations/object-motherboard-satin-tiltshift-v1.png" src="../assets/presentation/optimized/05b9de3e1b1a4cb1.png" alt="Материнская плата: белый сатиновый 3D с оранжевыми акцентами"></noscript></figure></div></section><section class="slide slide-2 task-illustrated" data-slide="2"><header class="slide-header"><div class="eyebrow">Погружение<span>02</span></div><h1>Понимание задачи</h1><p class="intro">Выбрать подходящую деталь и продолжить сборку</p></header><div class="slide-body"><div class="cards "><article class="card"><h2>Проблема</h2><p>Совместимость не объясняет, чем варианты различаются для задачи человека и на чём основан выбор</p></article><article class="card"><h2>Пользователю</h2><p>Разобраться в вариантах, проверить сомнение и продолжить сборку с понятным основанием выбора</p></article><article class="card"><h2>DNS</h2><p>Больше шансов довести начатую сборку до заказа. Влияние решения на заказы пока не измерено</p></article></div><figure class="deck-illustration"><img data-asset="assets/illustrations/components-layout-no-case-satin-v1.png" decoding="async" data-deck-src="../assets/presentation/optimized/25cbbf0b25ef123a.png" alt="Комплектующие для сборки ПК в едином сатиновом 3D-стиле"><noscript><img data-asset="assets/illustrations/components-layout-no-case-satin-v1.png" src="../assets/presentation/optimized/25cbbf0b25ef123a.png" alt="Комплектующие для сборки ПК в едином сатиновом 3D-стиле"></noscript></figure></div></section><section class="slide slide-3 dense" data-slide="3"><header class="slide-header"><div class="eyebrow">Погружение<span>03</span></div><h1>Исходные гипотезы</h1><p class="intro">Семь предположений: что поможет выбрать деталь и продолжить сборку</p></header><div class="slide-body"><div class="cards hypothesis-tiles"><article class="card"><h2>Совместимость</h2><ul><li>Если при конфликте объяснить причину, то станет ясно, что исправить</li><li>Если при замене видны последствия, то проще сохранить приоритеты и совместимость</li></ul></article><article class="card"><h2>Бюджет и контекст</h2><ul><li>Если при замене видно изменение цены, то сборку проще удержать в бюджете</li><li>Если при переходах сохранять состав и цель, то не придётся искать заново</li></ul></article><article class="card"><h2>Основание выбора</h2><ul><li>Если сравнение видно при выборе и замене, то его найдут без подсказки</li><li>Если видны различия CPU/GPU и можно применить выбор, то сборка продолжится</li><li>Если дать результаты, условия и источник, то различия легче проверить и объяснить</li></ul></article></div><p class="takeaway">Это исходные гипотезы о потребностях. Эффект предполагаемых изменений интерфейса ещё не проверен</p></div></section><section class="slide slide-4" data-slide="4"><header class="slide-header"><div class="eyebrow">Desk research<span>04</span></div><h1>Как люди проверяют выбор</h1><p class="intro">Публичные обсуждения и архив HappyChat показывают сценарии выбора и дополнительной проверки</p></header><div class="slide-body"><div class="cards "><article class="card"><h2>14 и 4 обсуждения</h2><p>14 обсуждений о выборе деталей; 4 – о внешней проверке. Это сигналы задач, а не доказательство проблем DNS</p></article><article class="card"><h2>323 и 57 аккаунтов</h2><p>Из 612 тыс. сообщений: 323 аккаунта выбирали альтернативы, 57 искали внешнюю проверку; 46 входят в обе группы</p></article><article class="card"><h2>Сравнивают</h2><p>Спрашивают, какую сборку выбрать и стоит ли доплачивать</p></article><article class="card"><h2>Проверяют</h2><p>Выносят сборку в чат за вторым мнением. Причина сомнения неясна</p></article><article class="card"><h2>Выбирают</h2><p>После совета называют выбранную плату. Покупка не подтверждена</p></article></div><p class="takeaway">Сценарии повторяются. Долю клиентов и влияние интерфейса эти данные не показывают</p><p class="slide-footer">Источники: Клуб DNS · Telegram · Tom’s Hardware · Reddit · Overclockers.ru · HardForum · 2ch · HappyChat / HappyPC (01.09.2025–02.09.2026)</p></div></section><section class="slide slide-5" data-slide="5"><header class="slide-header"><div class="eyebrow">UX-аудит<span>05</span></div><h1>Проверил текущий путь</h1><p class="intro">Конфигуратор → «Заменить/Добавить» → список деталей → карточка → сравнение → возврат к сборке</p></header><div class="slide-body"><ol class="audit-flow"><li><div class="audit-step"><span class="step">01</span><p>Конфигуратор</p></div><span class="audit-chevron" aria-hidden="true"></span></li><li><div class="audit-step"><span class="step">02</span><p>Замена</p></div><span class="audit-chevron" aria-hidden="true"></span></li><li><div class="audit-step"><span class="step">03</span><p>Каталог</p></div><span class="audit-chevron" aria-hidden="true"></span></li><li><div class="audit-step"><span class="step">04</span><p>Карточка</p></div><span class="audit-chevron" aria-hidden="true"></span></li><li><div class="audit-step"><span class="step">05</span><p>Сравнение</p></div><span class="audit-chevron" aria-hidden="true"></span></li><li><div class="audit-step"><span class="step">06</span><p>Возврат</p></div></li></ol><div class="cards "><article class="card"><h2>Что уже есть</h2><p>Совместимый подбор, сравнение, замена, пересчёт суммы, сохранение сборки и связь с Клубом DNS</p></article><article class="card"><h2>Что остаётся неясным</h2><p>Находит ли человек сравнение в момент выбора и помогает ли оно понять значимые для него отличия?</p></article><article class="card"><h2>Граница вывода</h2><p>В экспертном проходе сборщик изучает товар в отдельной вкладке и возвращается к сборке. Вкладки браузера как дополнение интерфейса выбора</p></article></div><p class="takeaway">Проверять нужно связь существующих инструментов с текущим решением о детали, а не отсутствие функций</p></div></section><section class="slide slide-6 revised" data-slide="6"><header class="slide-header"><div class="eyebrow">Интервью<span>06</span></div><h1>Что показали сессии</h1><p class="intro">Шесть участников и отдельный проход сборщика: наблюдения и помощь модератора различались</p></header><div class="slide-body"><div class="content-split"><div class="cards"><article class="card"><h2>Сравнение и данные</h2><p>P2 нашёл вход с подсказкой. P3 запросил потребление, P4 – игровой результат, P6 – смысл L3/3D V-Cache и оценки</p></article><article class="card"><h2>Возврат и проверка</h2><p>P1 и P3–P5 затруднялись вернуться или применить деталь. Сборщик проверил БП вне DNS, сохранив контекст</p></article></div><div><div class="sessions-collage"><figure class="session-shot"><img data-asset="assets/session-full.png" data-full-src="../assets/presentation/optimized/session-sharp-99505fe731b7f30b.png" data-full-width="1920" data-full-height="1080" decoding="async" data-deck-src="../assets/presentation/optimized/session-preview-4f7363eec6fddcc4.webp" alt="Сессия: выбор видеокарты"><noscript><img data-asset="assets/session-full.png" data-full-src="../assets/presentation/optimized/session-sharp-99505fe731b7f30b.png" data-full-width="1920" data-full-height="1080" src="../assets/presentation/optimized/session-preview-4f7363eec6fddcc4.webp" alt="Сессия: выбор видеокарты"></noscript></figure><figure class="session-shot"><img data-asset="assets/session-cpu.png" data-full-src="../assets/presentation/optimized/session-sharp-009473118713ee21.png" data-full-width="1920" data-full-height="1080" decoding="async" data-deck-src="../assets/presentation/optimized/session-preview-43cdefd94d2a7551.webp" alt="Сессия: выбор процессора"><noscript><img data-asset="assets/session-cpu.png" data-full-src="../assets/presentation/optimized/session-sharp-009473118713ee21.png" data-full-width="1920" data-full-height="1080" src="../assets/presentation/optimized/session-preview-43cdefd94d2a7551.webp" alt="Сессия: выбор процессора"></noscript></figure><figure class="session-shot"><img data-asset="assets/session-motherboards.png" data-full-src="../assets/presentation/optimized/session-sharp-0f723105872ebef9.png" data-full-width="1920" data-full-height="1080" decoding="async" data-deck-src="../assets/presentation/optimized/session-preview-70483711813ef656.webp" alt="Сессия: выбор платы"><noscript><img data-asset="assets/session-motherboards.png" data-full-src="../assets/presentation/optimized/session-sharp-0f723105872ebef9.png" data-full-width="1920" data-full-height="1080" src="../assets/presentation/optimized/session-preview-70483711813ef656.webp" alt="Сессия: выбор платы"></noscript></figure><figure class="session-shot"><img data-asset="assets/session-case.png" data-full-src="../assets/presentation/optimized/session-sharp-53d46c25e921e167.png" data-full-width="1920" data-full-height="1080" decoding="async" data-deck-src="../assets/presentation/optimized/session-preview-243451cc83bc2e0a.webp" alt="Сессия: выбор корпуса"><noscript><img data-asset="assets/session-case.png" data-full-src="../assets/presentation/optimized/session-sharp-53d46c25e921e167.png" data-full-width="1920" data-full-height="1080" src="../assets/presentation/optimized/session-preview-243451cc83bc2e0a.webp" alt="Сессия: выбор корпуса"></noscript></figure><figure class="session-shot"><img data-asset="assets/session-build-white.png" data-full-src="../assets/presentation/optimized/session-sharp-52851af95c4e0ab4.png" data-full-width="1920" data-full-height="1080" decoding="async" data-deck-src="../assets/presentation/optimized/session-preview-7a0d5d589c6256b0.webp" alt="Сессия: проверка состава сборки"><noscript><img data-asset="assets/session-build-white.png" data-full-src="../assets/presentation/optimized/session-sharp-52851af95c4e0ab4.png" data-full-width="1920" data-full-height="1080" src="../assets/presentation/optimized/session-preview-7a0d5d589c6256b0.webp" alt="Сессия: проверка состава сборки"></noscript></figure><figure class="session-shot"><img data-asset="assets/session-build.png" data-full-src="../assets/presentation/optimized/session-sharp-0de263e86ba819fe.png" data-full-width="1920" data-full-height="1080" decoding="async" data-deck-src="../assets/presentation/optimized/session-preview-8d1fb6a499e1d89e.webp" alt="Сессия: состав и сохранение сборки"><noscript><img data-asset="assets/session-build.png" data-full-src="../assets/presentation/optimized/session-sharp-0de263e86ba819fe.png" data-full-width="1920" data-full-height="1080" src="../assets/presentation/optimized/session-preview-8d1fb6a499e1d89e.webp" alt="Сессия: состав и сохранение сборки"></noscript></figure></div><p class="caption">Кадры шести исследовательских сессий</p></div></div><p class="takeaway">Наблюдения показывают потребность в основании выбора, но не доказывают эффект решения</p></div></section><section class="slide slide-7 revised" data-slide="7"><header class="slide-header"><div class="eyebrow">Интервью<span>07</span></div><h1>Ключевые результаты</h1><p class="intro">Подходящая деталь ещё не означает понятный выбор</p></header><div class="slide-body"><div class="content-split"><div class="cards"><article class="card"><h2>Совместимость и сравнение</h2><p>Совместимость не объясняет, что лучше для задачи. P2 помогло сравнение после подсказки</p></article><article class="card"><h2>Понятное основание выбора</h2><p>P3, P4 и P6 нужны данные и объяснения: нагрузка, игровой результат, смысл показателей</p></article></div><div class="side-stack"><figure class="deck-illustration"><img data-asset="assets/illustrations/ram-camera-reference-tiltshift-v1.png" decoding="async" data-deck-src="../assets/presentation/optimized/4e173300399693f8.png" alt="Крупный план памяти как иллюстрация технических различий"><noscript><img data-asset="assets/illustrations/ram-camera-reference-tiltshift-v1.png" src="../assets/presentation/optimized/4e173300399693f8.png" alt="Крупный план памяти как иллюстрация технических различий"></noscript></figure><article class="card"><h2>Дополнительное мнение</h2><p>Обсуждения показывают поиск оценки. Единый мотив внешней проверки не установлен</p></article></div></div><p class="takeaway">Фокус — выбор между совместимыми деталями. Длительность затруднения и доля таких случаев не измерены</p></div></section><section class="slide slide-8 revised" data-slide="8"><header class="slide-header"><div class="eyebrow">Анализ конкурентов<span>08</span></div><h1>Как конкуренты ведут выбор</h1><p class="intro">Сравнивали сохранение контекста в Ситилинке, Регарде и X-core.by</p></header><div class="slide-body"><div class="content-split"><div class="cards"><article class="card"><h2>Ситилинк · прямой</h2><p>Совместимость встроена в выдачу и фильтры; требования и состав остаются рядом</p></article><article class="card"><h2>Регард · прямой</h2><p>Поиск по модели и активные фильтры. Схему корпуса отметил 1 из 6 участников</p></article><article class="card"><h2>X-core.by · косвенный</h2><p>Цена, прогресс и проверки связок рядом с выбором; перед каталогом есть рекомендации</p></article></div><div class="side-stack"><figure class="evidence "><img data-asset="assets/competitors.png" decoding="async" data-deck-src="../assets/presentation/optimized/9504d6c1f22f89cc.webp" alt="Интерфейсы конфигураторов конкурентов"><noscript><img data-asset="assets/competitors.png" src="../assets/presentation/optimized/9504d6c1f22f89cc.webp" alt="Интерфейсы конфигураторов конкурентов"></noscript></figure><p class="takeaway">Скриншоты показывают устройство пути, а не доказанную пользу рекомендаций</p></div></div></div></section><section class="slide slide-9 revised" data-slide="9"><header class="slide-header"><div class="eyebrow">Приоритизация гипотез<span>09</span></div><h1>Что взяли в работу</h1><p class="intro">Приоритет задают наблюдаемые потребности, а не успех будущего интерфейса</p></header><div class="slide-body"><div class="cards research-grid"><article class="card"><h2>Вход в сравнение</h2><p>P2–P6: сигналы о заметности; P5 нашёл вход сам, но с задержкой</p></article><article class="card"><h2>Обоснование выбора</h2><p>P3, P4, P6 и сборщик: потребность в данных и объяснениях</p></article><article class="card"><h2>Новая гипотеза</h2><p>Материалы Клуба при выборе могут помочь объяснить различия. Эффект не проверен</p></article></div><figure class="deck-illustration"><img data-asset="assets/illustrations/gpu-five-vertical-frontal-half-v1.png" decoding="async" data-deck-src="../assets/presentation/optimized/727e8c9e07588483.png" alt="Пять вертикальных видеокарт: варианты для сопоставления"><noscript><img data-asset="assets/illustrations/gpu-five-vertical-frontal-half-v1.png" src="../assets/presentation/optimized/727e8c9e07588483.png" alt="Пять вертикальных видеокарт: варианты для сопоставления"></noscript></figure><p class="takeaway">Материалы Клуба — новая гипотеза. Совместимость и доплата отложены: данных недостаточно</p></div></section><section class="slide slide-10 revised" data-slide="10"><header class="slide-header"><div class="eyebrow">Гипотезы<span>10</span></div><h1>Гипотезы в работе</h1><p class="intro">Проверяем три направления в одном итоговом прототипе</p></header><div class="slide-body"><div class="content-split"><div class="cards"><article class="card"><h2>1 · Найти сравнение</h2><p>При выборе или замене сравнение заметят без подсказки и сопоставят варианты внутри DNS</p></article><article class="card"><h2>2 · Проверяемые данные</h2><p>После целевых данных в статье и возврата в сборку выберут или заменят деталь той же категории</p></article><article class="card"><h2>3 · Подходящие материалы Клуба DNS</h2><p>Материалы Клуба с различиями и условиями тестов помогут обосновать выбор между вариантами</p></article></div><div class="side-stack"><figure class="deck-illustration"><img data-asset="assets/illustrations/gpu-pattern-three-rows-shadow-v1.png" decoding="async" data-deck-src="../assets/presentation/optimized/888443a188fec3c3.png" alt="Паттерн видеокарт в общем ракурсе: множество вариантов выбора"><noscript><img data-asset="assets/illustrations/gpu-pattern-three-rows-shadow-v1.png" src="../assets/presentation/optimized/888443a188fec3c3.png" alt="Паттерн видеокарт в общем ракурсе: множество вариантов выбора"></noscript></figure><article class="card"><h2>Что проверим</h2><p>Сравнивают ли варианты, смотрят ли данные и материалы, продолжают ли сборку</p></article></div></div></div></section><section class="slide slide-11 revised" data-slide="11"><header class="slide-header"><div class="eyebrow">UX-тест<span>11</span></div><h1>Как устроен самостоятельный тест</h1><p class="intro">Один итоговый прототип: без модератора и сравнения версий интерфейса</p></header><div class="slide-body"><div class="cards research-grid"><article class="card"><h2>Задание</h2><p>Подберите для системного блока комплектующие до видеокарты включительно и сохраните сборку</p></article><article class="card"><h2>Наблюдаем действия</h2><p>Вход в сравнение, просмотр данных и рекомендаций, выбор деталей и сохранение сборки</p></article><article class="card"><h2>Границы результата</h2><p>Не спрашиваем объяснение выбора. Логи не показывают, что человек понял и почему решил так</p></article></div><div class="test-route"><article class="card"><h2>1 · Подобрать</h2><p>Выбрать комплектующие до видеокарты включительно</p></article><article class="card"><h2>2 · Проверить</h2><p>При необходимости сравнить варианты и обратиться к материалам</p></article><article class="card"><h2>3 · Сохранить</h2><p>Довести выбранный состав до сохранённой сборки</p></article></div><p class="takeaway">Клики и время не доказывают понимание, обоснование выбора или рост заказов</p></div></section><section class="slide revised slide-12" data-slide="12"><header class="slide-header"><div class="eyebrow">Решения<span>12</span></div><h1>Сравнение в момент выбора</h1></header><div class="slide-body"><div class="solution-pair"><div class="solution-copy"><aside class="hypothesis"><h2>Гипотеза 1</h2><p>Если сравнение доступно при выборе или замене детали, пользователь заметит его без подсказки и сопоставит варианты внутри DNS</p></aside><div class="filter-reference"><figure class="figure"><div class="capture-frame" style="width:400.00px;height:94.12px"><img data-asset="assets/filter-hidden-hires.png" decoding="async" data-deck-src="../docs/presentation/assets/filter-hidden-hires.png" width="400.00" height="94.12" alt="filter-hidden-hires"><noscript><img data-asset="assets/filter-hidden-hires.png" src="../docs/presentation/assets/filter-hidden-hires.png" width="400.00" height="94.12" alt="filter-hidden-hires"></noscript></div></figure><div class="filter-states"><figure class="figure"><div class="capture-frame" style="width:400.00px;height:94.12px"><img data-asset="assets/filter-visible-hires.png" decoding="async" data-deck-src="../docs/presentation/assets/filter-visible-hires.png" width="400.00" height="94.12" alt="filter-visible-hires"><noscript><img data-asset="assets/filter-visible-hires.png" src="../docs/presentation/assets/filter-visible-hires.png" width="400.00" height="94.12" alt="filter-visible-hires"></noscript></div></figure><figure class="figure"><div class="capture-frame" style="width:400.00px;height:94.12px"><img data-asset="assets/filter-selected-hires.png" decoding="async" data-deck-src="../docs/presentation/assets/filter-selected-hires.png" width="400.00" height="94.12" alt="filter-selected-hires"><noscript><img data-asset="assets/filter-selected-hires.png" src="../docs/presentation/assets/filter-selected-hires.png" width="400.00" height="94.12" alt="filter-selected-hires"></noscript></div></figure></div><svg class="change-arrow filter-arrow" viewBox="0 0 90 98" aria-hidden="true"><path d="M2 2 C2 78 2 86 70 86" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M69 76 Q68 74 71 75 L89 85 Q91 86 89 88 L71 98 Q68 99 68 96 Z" fill="currentColor"/></svg></div></div><div class="pair"><figure class="figure"><div class="capture-frame" style="width:1159.20px;height:380.80px"><img data-asset="assets/ui-compare-before-hires.png" decoding="async" data-deck-src="../assets/presentation/optimized/bf3f9b0f5be8a494.webp" width="1159.20" height="380.80" alt="ui-compare-before-hires"><noscript><img data-asset="assets/ui-compare-before-hires.png" src="../assets/presentation/optimized/bf3f9b0f5be8a494.webp" width="1159.20" height="380.80" alt="ui-compare-before-hires"></noscript></div></figure><figure class="figure"><div class="capture-frame" style="width:1159.20px;height:380.80px"><img data-asset="assets/ui-compare-after-hires.png" decoding="async" data-deck-src="../assets/presentation/optimized/007535584a50e7ad.webp" width="1159.20" height="380.80" alt="ui-compare-after-hires"><noscript><img data-asset="assets/ui-compare-after-hires.png" src="../assets/presentation/optimized/007535584a50e7ad.webp" width="1159.20" height="380.80" alt="ui-compare-after-hires"></noscript></div><svg class="change-arrow compare-arrow" viewBox="0 0 90 98" aria-hidden="true"><path d="M2 2 C2 78 2 86 70 86" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M69 76 Q68 74 71 75 L89 85 Q91 86 89 88 L71 98 Q68 99 68 96 Z" fill="currentColor"/></svg></figure></div></div></div></section><section class="slide revised slide-13" data-slide="13"><header class="slide-header"><div class="eyebrow">Решения<span>13</span></div><h1>Проверяемые данные и возврат</h1></header><div class="slide-body"><div class="solution-pair"><div class="solution-copy"><aside class="hypothesis"><h2>Гипотеза 2</h2><p>Если участник просмотрит в статье целевые данные о комплектующих (тесты, характеристики, совместимость), то после возврата в конфигуратор он выберет или заменит деталь той же категории</p></aside><ol class="path-steps"><li class="audit-step"><span>01</span><p>Выбор детали</p></li><li class="audit-step"><span>02</span><p>Подходящая статья</p></li><li class="audit-step"><span>03</span><p>Результаты и условия</p></li><li class="audit-step"><span>04</span><p>Возврат к сборке</p></li></ol></div><div class="material-stack"><figure class="figure"><figcaption>Статья с данными и панель сборки · реальный экран</figcaption><div class="capture-frame" style="width:941.28px;height:731.40px"><img data-asset="assets/ui-article-context.png" decoding="async" data-deck-src="../assets/presentation/optimized/6ad937c9cee1205a.webp" width="941.28" height="731.40" alt="Статья с данными и панель сборки · реальный экран"><noscript><img data-asset="assets/ui-article-context.png" src="../assets/presentation/optimized/6ad937c9cee1205a.webp" width="941.28" height="731.40" alt="Статья с данными и панель сборки · реальный экран"></noscript></div><svg class="change-arrow return-arrow" viewBox="0 0 90 98" aria-hidden="true"><path d="M2 2 C2 78 2 86 70 86" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M69 76 Q68 74 71 75 L89 85 Q91 86 89 88 L71 98 Q68 99 68 96 Z" fill="currentColor"/></svg></figure></div></div></div></section><section class="slide revised slide-14" data-slide="14"><header class="slide-header"><div class="eyebrow">Решения<span>14</span></div><h1>Подходящие статьи рядом с товарами</h1></header><div class="slide-body"><div class="solution-pair"><div class="solution-copy"><aside class="hypothesis"><h2>Гипотеза 3</h2><p>Если при выборе или сравнении показать подходящие материалы Клуба, объясняющие различия и условия тестов, пользователю будет легче обосновать выбор между вариантами</p></aside></div><div class="pair"><figure class="figure"><div class="capture-frame" style="width:1136.32px;height:288.32px"><img data-asset="assets/ui-recommend-before-hires.png" decoding="async" data-deck-src="../assets/presentation/optimized/c7c6bcdd0bd5ec71.webp" width="1136.32" height="288.32" alt="ui-recommend-before-hires"><noscript><img data-asset="assets/ui-recommend-before-hires.png" src="../assets/presentation/optimized/c7c6bcdd0bd5ec71.webp" width="1136.32" height="288.32" alt="ui-recommend-before-hires"></noscript></div></figure><figure class="figure"><div class="capture-frame" style="width:1136.32px;height:466.40px"><img data-asset="assets/ui-recommend-after-hires.png" decoding="async" data-deck-src="../assets/presentation/optimized/7572aa1069df510d.webp" width="1136.32" height="466.40" alt="ui-recommend-after-hires"><noscript><img data-asset="assets/ui-recommend-after-hires.png" src="../assets/presentation/optimized/7572aa1069df510d.webp" width="1136.32" height="466.40" alt="ui-recommend-after-hires"></noscript></div><svg class="change-arrow articles-arrow" viewBox="0 0 90 98" aria-hidden="true"><path d="M2 2 C2 78 2 86 70 86" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M69 76 Q68 74 71 75 L89 85 Q91 86 89 88 L71 98 Q68 99 68 96 Z" fill="currentColor"/></svg></figure></div></div></div></section><section class="slide revised slide-15" data-slide="15"><header class="slide-header"><div class="eyebrow">Решения<span>15</span></div><h1>Новые элементы выбора</h1></header><div class="slide-body"><div class="elements-layout"><div class="cards"><article class="card"><h2>Быстрая лента</h2><p>Выбор детали прямо в строке конфигуратора</p></article><article class="card"><h2>Материалы Клуба</h2><p>Подходящие статьи по выбранным деталям; общие материалы — когда подходящих нет</p><div class="hypothesis-tags"><span class="hypothesis-tag">Гипотеза 3</span></div></article></div><div class="quick-stack"><figure class="figure"><figcaption>Строка без раскрытой ленты</figcaption><div class="capture-frame" style="width:979.48px;height:99.64px"><img data-asset="assets/ui-quick-before.png" decoding="async" data-deck-src="../assets/presentation/optimized/2f9606abbfee81a5.webp" width="979.48" height="99.64" alt="Строка без раскрытой ленты"><noscript><img data-asset="assets/ui-quick-before.png" src="../assets/presentation/optimized/2f9606abbfee81a5.webp" width="979.48" height="99.64" alt="Строка без раскрытой ленты"></noscript></div></figure><figure class="figure"><figcaption>Быстрый выбор в той же строке</figcaption><div class="capture-frame" style="width:979.48px;height:359.08px"><img data-asset="assets/ui-quick-after.png" decoding="async" data-deck-src="../assets/presentation/optimized/f4f0c1f2c51d79b5.webp" width="979.48" height="359.08" alt="Быстрый выбор в той же строке"><noscript><img data-asset="assets/ui-quick-after.png" src="../assets/presentation/optimized/f4f0c1f2c51d79b5.webp" width="979.48" height="359.08" alt="Быстрый выбор в той же строке"></noscript></div></figure></div><figure class="figure"><figcaption>Статьи в конфигураторе</figcaption><div class="capture-frame" style="width:305.60px;height:638.40px"><img data-asset="assets/ui-build-articles.png" decoding="async" data-deck-src="../assets/presentation/optimized/28eb177992be00ae.webp" width="305.60" height="638.40" alt="Статьи в конфигураторе"><noscript><img data-asset="assets/ui-build-articles.png" src="../assets/presentation/optimized/28eb177992be00ae.webp" width="305.60" height="638.40" alt="Статьи в конфигураторе"></noscript></div></figure></div></div></section><section class="slide revised slide-16" data-slide="16"><header class="slide-header"><div class="eyebrow">Итерация после пользовательских тестов<span>16</span></div><h1>Отказались от сравнения по наведению</h1></header><div class="slide-body"><div class="discarded-layout"><div class="discarded-copy"><div class="cards"><article class="card"><h2>Идея</h2><p>Сравнивать с деталью из сборки прямо в карточке по наведению</p><div class="hypothesis-tags"><span class="hypothesis-tag">Гипотеза 1</span></div></article><article class="card"><h2>0 из 5 включили режим</h2><p>Итоговый тест: 12 прохождений с таблицей сравнения на 2+ товара</p></article><article class="card"><h2>Решение</h2><p>Убрали механику из прототипа. Её пользу проверить не удалось</p></article></div></div><div class="discarded-captures"><figure class="figure"><figcaption>Повторный вход в категорию</figcaption><div class="discarded-switch-pair"><figure class="figure"><div class="capture-frame" style="width:615.00px;height:84.00px"><img class="discarded-capture-image" style="--capture-inset:16.000px;--capture-top:0px" data-asset="assets/hover-comparison-switch-off.png" decoding="async" data-deck-src="../docs/presentation/assets/hover-comparison-switch-off.png" width="615.00" height="84.00" alt="hover-comparison-switch-off"><noscript><img class="discarded-capture-image" style="--capture-inset:16.000px;--capture-top:0px" data-asset="assets/hover-comparison-switch-off.png" src="../docs/presentation/assets/hover-comparison-switch-off.png" width="615.00" height="84.00" alt="hover-comparison-switch-off"></noscript></div></figure><figure class="figure switch-active"><div class="capture-frame" style="width:307.00px;height:84.00px"><img class="switch-active-image" style="--switch-inset:16.000px;--switch-radius:12.000px" data-asset="assets/hover-comparison-switch-on.png" decoding="async" data-deck-src="../docs/presentation/assets/hover-comparison-switch-on.png" width="307.00" height="68.00" alt="hover-comparison-switch-on"><noscript><img class="switch-active-image" style="--switch-inset:16.000px;--switch-radius:12.000px" data-asset="assets/hover-comparison-switch-on.png" src="../docs/presentation/assets/hover-comparison-switch-on.png" width="307.00" height="68.00" alt="hover-comparison-switch-on"></noscript></div></figure><svg style="left:954.00px" class="change-arrow discarded-switch-arrow" viewBox="0 0 90 98" aria-hidden="true"><path d="M2 2 C2 78 2 86 70 86" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M69 76 Q68 74 71 75 L89 85 Q91 86 89 88 L71 98 Q68 99 68 96 Z" fill="currentColor"/></svg>
+</div></figure><figure class="figure"><figcaption>До наведения: характеристики</figcaption><div class="capture-frame" style="width:1104.00px;height:259.87px"><img class="discarded-capture-image" style="--capture-inset:14.312px;--capture-top:14.312px" data-asset="assets/hover-comparison-card-features.png" decoding="async" data-deck-src="../assets/presentation/optimized/3c3a3d17f03e8792.webp" width="1104.00" height="259.87" alt="До наведения: характеристики"><noscript><img class="discarded-capture-image" style="--capture-inset:14.312px;--capture-top:14.312px" data-asset="assets/hover-comparison-card-features.png" src="../assets/presentation/optimized/3c3a3d17f03e8792.webp" width="1104.00" height="259.87" alt="До наведения: характеристики"></noscript></div></figure><figure class="figure"><figcaption>После наведения: различия</figcaption><div class="capture-frame" style="width:1104.00px;height:259.87px"><img class="discarded-capture-image" style="--capture-inset:14.312px;--capture-top:14.312px" data-asset="assets/hover-comparison-card-hover-differences.png" decoding="async" data-deck-src="../assets/presentation/optimized/f8927907d60b47be.webp" width="1104.00" height="259.87" alt="После наведения: различия"><noscript><img class="discarded-capture-image" style="--capture-inset:14.312px;--capture-top:14.312px" data-asset="assets/hover-comparison-card-hover-differences.png" src="../assets/presentation/optimized/f8927907d60b47be.webp" width="1104.00" height="259.87" alt="После наведения: различия"></noscript></div></figure></div></div></div></section><section class="slide revised slide-17" data-slide="17"><header class="slide-header"><div class="eyebrow">Немодерируемый UX-тест<span>17</span></div><h1>Ключевые результаты</h1><p class="intro">От выбора комплектующих до сохранённой сборки</p></header><div class="slide-body"><div class="overview-layout"><div class="funnel"><article class="card lead-result"><div class="lead-value"><h2 class="brand-fact">19 из 26</h2><p>Собрали пять деталей</p></div><p>Подобрали полный состав. Но сборка ещё не всегда сохранена</p></article><article class="card"><h2 class="brand-fact">15 из 26</h2><h2>Сохранили сборку</h2><p>Дошли до полного состава и нажали «Сохранить»</p></article><article class="card"><h2 class="brand-fact">4</h2><h2>Без сохранения</h2><p>Полный состав собран, но сохранение не зафиксировано. Причины нужно проверить</p></article></div><div class="side-stack"><figure class="deck-illustration"><img data-asset="assets/illustrations/pc-case-miniature-reference-v1.png" decoding="async" data-deck-src="../assets/presentation/optimized/735062d6463f7bc6.png" alt="Собранный системный блок"><noscript><img data-asset="assets/illustrations/pc-case-miniature-reference-v1.png" src="../assets/presentation/optimized/735062d6463f7bc6.png" alt="Собранный системный блок"></noscript></figure></div></div><p class="caption">Источник: журнал теста · 26 – начали тест · 4 – собрали все детали, но не сохранили сборку</p></div></section><section class="slide revised slide-18" data-slide="18"><header class="slide-header"><div class="eyebrow">Немодерируемый UX-тест<span>18</span></div><h1>Результаты по гипотезам</h1><p class="intro">Главный показатель для каждого из трёх направлений</p></header><div class="slide-body"><div class="cards result-grid"><article class="card"><h2 class="brand-fact">12 из 24</h2><h2>1 · Сравнение</h2><p>Из открывших каталог дошли до таблицы с двумя и более товарами</p></article><article class="card"><h2 class="brand-fact">7 из 8</h2><h2>2 · После данных</h2><p>Среди посмотревших данные в статье выбрали или заменили деталь той же категории после возврата</p></article><article class="card"><h2 class="brand-fact">11 из 12</h2><h2>3 · Материалы Клуба</h2><p>Среди посмотревших предложенную статью выбрали деталь той же категории. Порядок действий мог различаться</p></article></div><div class="cards result-limits"><article class="card"><h2>Что показал тест</h2><p>Журнал фиксирует действия. Понимание различий и основание выбора нужно проверить отдельно</p></article><article class="card"><h2>Чего пока не знаем</h2><p>Результаты не доказывают пользу материалов или рост заказов. Причины остановок нужно проверить отдельно</p></article></div><p class="caption">Источник: журнал теста · 24 – открыли каталог · 8 – посмотрели данные в статье · 12 – посмотрели предложенную статью · 11 – выбрали деталь той же категории</p></div></section><section class="slide revised slide-19" data-slide="19"><header class="slide-header"><div class="eyebrow">Инструмент исследования<span>19</span></div><h1>Журнал проверки решения</h1><p class="intro">Связал действия в прототипе с исследовательскими вопросами</p></header><div class="slide-body"><div class="content-split journal-slide"><div class="cards"><article class="card"><h2>Что проверяю по действиям</h2><ul class="journal-questions"><li>Находят ли сравнение</li><li>Обращаются ли к данным и статьям</li><li>Продолжают ли выбор и сохраняют сборку</li></ul></article><article class="card"><h2>Журнал показывает путь и остановки</h2><p>Причины и понимание нужно проверять отдельно</p></article></div><figure class="figure"><figcaption>Реальная попытка · от сравнения к сохранению</figcaption><div class="capture-frame" style="width:864.00px;height:559.20px"><img data-asset="assets/journal-attempt-route.png" decoding="async" data-deck-src="../assets/presentation/optimized/aa9c74f00e496c27.webp" width="864.00" height="559.20" alt="Реальная попытка · от сравнения к сохранению"><noscript><img data-asset="assets/journal-attempt-route.png" src="../assets/presentation/optimized/aa9c74f00e496c27.webp" width="864.00" height="559.20" alt="Реальная попытка · от сравнения к сохранению"></noscript></div></figure></div></div></section><section class="slide revised slide-20" data-slide="20"><header class="slide-header"><div class="eyebrow">Следующий шаг<span>20</span></div><h1>Что дальше</h1><p class="intro">Проверить пользу для выбора и закрыть разрыв до сохранения сборки</p></header><div class="slide-body"><div class="content-split"><div class="cards"><article class="card"><h2>1 · Проверить понимание</h2><p>Попросить объяснить различия и основание выбора в модерируемых сессиях</p></article><article class="card"><h2>2 · Разобрать незавершённые пути</h2><p>Разобрать переход от пяти деталей к сохранению и найти причины остановок</p></article><article class="card"><h2>3 · Уточнить материалы</h2><p>Проверить, отвечает ли рекомендованный материал на вопрос человека</p></article></div><div class="side-stack"><article class="card"><h2>Затем – следующая итерация</h2><p>Исправить найденные причины, заранее задать критерии и повторить проверку</p></article></div></div><figure class="deck-illustration"><img data-asset="assets/illustrations/components-layout-motherboard-outline-v1.png" decoding="async" data-deck-src="../assets/presentation/optimized/00ea2ecb5510661c.png" alt="Рамка вместо платы: метафора незавершённой работы"><noscript><img data-asset="assets/illustrations/components-layout-motherboard-outline-v1.png" src="../assets/presentation/optimized/00ea2ecb5510661c.png" alt="Рамка вместо платы: метафора незавершённой работы"></noscript></figure></div></section><script>// Shared by the configurator, articles and the component library (including Shadow DOM).
+// Clip-aware observation also respects scrolling lists and the lightbox thumbnail rail.
+(() => {
+  if (globalThis.prototypeImages) return;
+  const pending = new WeakMap();
+  const viewportPending = new Set();
+  const observeEntries = entries => {
+    for (const entry of entries) if (entry.isIntersecting) load(entry.target);
+  };
+  const canObserve = typeof IntersectionObserver === 'function';
+  const observer = canObserve ? new IntersectionObserver(observeEntries, {rootMargin: '120px 0px', threshold: 0}) : null;
+  let viewportHeight = document.documentElement.clientHeight || innerHeight;
+  let viewportObserver;
+  function updateViewportObserver() {
+    if (!canObserve) return;
+    viewportObserver?.disconnect();
+    viewportObserver = new IntersectionObserver(observeEntries, {rootMargin: `${viewportHeight * 2}px 0px`, threshold: 0});
+    viewportPending.forEach(image => viewportObserver.observe(image));
+  }
+  if (canObserve) addEventListener('resize', () => {
+    const height = document.documentElement.clientHeight || innerHeight;
+    if (height === viewportHeight) return;
+    viewportHeight = height;
+    if (viewportObserver) updateViewportObserver();
+  }, {passive: true});
+  function load(image) {
+    const source = pending.get(image);
+    if (!source) return;
+    pending.delete(image); observer?.unobserve(image); viewportObserver?.unobserve(image);
+    viewportPending.delete(image);
+    // Once the article threshold is reached, native lazy loading must not defer the request again.
+    if (source.ahead === 'viewport' && canObserve) image.loading = 'eager';
+    image.removeAttribute('data-image-pending');
+    if (source.sizes) image.sizes = source.sizes;
+    if (source.srcset) image.srcset = source.srcset;
+    image.src = source.src;
+  }
+  function defer(image, src, {srcset, sizes, eager = false, ahead = 'default'} = {}) {
+    image.decoding = 'async';
+    image.loading = eager ? 'eager' : 'lazy';
+    pending.set(image, {src, srcset, sizes, ahead});
+    if (eager || !observer) load(image);
+    else {
+      image.setAttribute('data-image-pending', '');
+      if (ahead === 'viewport') {
+        if (!viewportObserver) updateViewportObserver();
+        viewportPending.add(image); viewportObserver.observe(image);
+      } else observer.observe(image);
+    }
+    return image;
+  }
+  function release(root) {
+    root.querySelectorAll('img[data-image-pending]').forEach(image => { observer?.unobserve(image); viewportObserver?.unobserve(image); viewportPending.delete(image); pending.delete(image); });
+  }
+  // Explicit consumers (decoding audits, print) can request every image in a root.
+  function loadAll(root = document) { root.querySelectorAll('img[data-image-pending]').forEach(load); }
+  addEventListener('beforeprint', () => loadAll());
+  globalThis.prototypeImages = Object.freeze({defer, load, loadAll, release});
+})();
+
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const title = document.title;
+  let current = 0;
+  let sessionViewer;
+  const sessionShots = [...document.querySelectorAll('.session-shot img')];
+  sessionShots.forEach((image, index) => {
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-label', `Увеличить: ${image.alt}`);
+    image.before(trigger);
+    trigger.append(image);
+    trigger.addEventListener('click', async () => {
+      if (!sessionViewer) {
+        const {imageViewer} = await import('../shared/article/article-components.js');
+        sessionViewer = imageViewer();
+        sessionViewer.element.setAttribute('aria-label', 'Кадры исследовательских сессий');
+        sessionViewer.element.querySelector('nav').setAttribute('aria-label', 'Кадры сессий');
+        document.body.append(sessionViewer.element);
+      }
+      sessionViewer.open(sessionShots.map(shot => ({
+        data: {src: new URL(shot.dataset.fullSrc, location.href).href,
+          preview: new URL(shot.dataset.deckSrc, location.href).href,
+          width: Number(shot.dataset.fullWidth), height: Number(shot.dataset.fullHeight)}, alt: shot.alt
+      })), index, trigger);
+    });
+  });
+  const images = [...document.querySelectorAll('img[data-deck-src]')];
+  const prepared = new WeakMap();
+  let navigation = 0;
+  function prepareImage(image, priority) {
+    image.fetchPriority = priority;
+    if (!image.hasAttribute('src') || image.complete && !image.naturalWidth)
+      prototypeImages.defer(image, image.dataset.deckSrc, {eager: true});
+    if (!prepared.has(image)) {
+      const decoded = typeof image.decode === 'function' ? image.decode() : new Promise((resolve, reject) => {
+        if (image.complete) return image.naturalWidth ? resolve() : reject();
+        image.addEventListener('load', resolve, {once: true});
+        image.addEventListener('error', reject, {once: true});
+      });
+      // An unavailable image must not trap navigation; a later visit can retry it.
+      prepared.set(image, decoded.catch(() => { prepared.delete(image); }));
+    }
+    return prepared.get(image);
+  }
+  function prepareSlide(index, priority) {
+    return Promise.all([...slides[index].querySelectorAll('img[data-deck-src]')]
+      .map(image => prepareImage(image, priority)));
+  }
+  function fit() {
+    document.documentElement.style.setProperty('--deck-fit', Math.min(innerWidth / 1920, innerHeight / 1080));
+  }
+  function fromHash() {
+    const match = /^#slide-(\d+(?:\.\d+)?)$/.exec(location.hash);
+    const index = match ? slides.findIndex(slide => slide.dataset.slide === match[1]) : -1;
+    return index < 0 ? 0 : index;
+  }
+  async function show(index, updateHash = true) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    const target = current, request = ++navigation;
+    document.body.setAttribute('aria-busy', 'true');
+    if (updateHash) history.replaceState(null, '', `#slide-${slides[current].dataset.slide}`);
+    await Promise.all([prepareSlide(target, 'high'), document.fonts?.ready]);
+    if (request !== navigation) return;
+    // Reveal a complete slide in one update, retaining the previous one while loading.
+    slides.forEach((slide, i) => { slide.hidden = i !== target; });
+    document.documentElement.classList.remove('deck-preparing');
+    document.body.removeAttribute('aria-busy');
+    document.title = `${title} · ${target + 1}/${slides.length}`;
+    for (const neighbor of [target + 1, target - 1])
+      if (slides[neighbor]) prepareSlide(neighbor, 'low');
+  }
+  slides.forEach((slide, i) => {
+    slide.setAttribute('role', 'group');
+    slide.setAttribute('aria-roledescription', 'слайд');
+    slide.setAttribute('aria-label', `Слайд ${slide.dataset.slide}, ${i + 1} из ${slides.length}`);
+  });
+  addEventListener('keydown', event => {
+    if (document.querySelector('.article-lightbox[open]')) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    const target = {ArrowRight: current + 1, ArrowDown: current + 1,
+      ArrowLeft: current - 1, ArrowUp: current - 1, Home: 0, End: slides.length - 1}[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    show(target);
+  });
+  addEventListener('hashchange', () => show(fromHash(), false));
+  addEventListener('resize', fit);
+  // Only the selected slide competes for the initial network; neighbors follow readiness.
+  slides.forEach((slide, i) => { slide.hidden = i !== Math.max(0, Math.min(slides.length - 1, fromHash())); });
+  const preparePrint = () => {
+    images.forEach(image => prepareImage(image, 'low'));
+  };
+  addEventListener('beforeprint', preparePrint);
+  matchMedia('print').addEventListener('change', event => { if (event.matches) preparePrint(); });
+  fit();
+  show(fromHash(), false);
+})();
+</script></body></html>
