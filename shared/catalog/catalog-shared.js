@@ -1205,13 +1205,15 @@ const catalogUI = (() => {
     return data;
   }
 
-  define('comparisonAdd','Добавить из сравнения','selected-controls',({product,selected=false,onSelect}={})=>{
+  define('comparisonAdd','Добавить из сравнения','selected-controls',({product,selected=false,onSelect,showTooltip=false}={})=>{
     const button=component('select');button.classList.add('comparison-add');button.dataset.productId=product.id;
     comparisonControl(button,'comparison.select',product.category,product);
     function sync() {
       setSelectionButton(button,selected ? 'added' : 'add');
       button.innerHTML=selected ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M15 14h.01M9 6h6M9 10h6"/></svg>';
-      button.setAttribute('aria-label',`${selected ? 'Добавлен в сборку' : 'Добавить в сборку'}: ${product.name}`);
+      const label=selected ? 'Добавлен в сборку' : 'Добавить в сборку';
+      button.setAttribute('aria-label',`${label}: ${product.name}`);
+      if(showTooltip)button.setAttribute('aria-description',label);
     }
     button.setSelected=value=>{selected=!!value;sync();};
     button.addEventListener('click',()=>{if(selected)return;onSelect?.(product);button.setSelected(true);});sync();return button;
@@ -1225,15 +1227,50 @@ const catalogUI = (() => {
     button.append(node('span','quick-picker-label',label));button.classList.toggle('is-compact',compact);
     button.addEventListener('click',()=>onBrowse?.());return button;
   });
-  define('comparisonBrowse','Добавить товары в сравнение','catalog-comparison',({onBrowse,compact=false}={})=>{
-    const button=component('quickPickerButton',{label:'Добавить',compact,onBrowse});button.classList.add('comparison-browse');
-    button.setAttribute('aria-label','Добавить товары в сравнение');return button;
-  });
-  define('comparisonDifferences','Только различия · переключатель','catalog-comparison',({checked=false}={})=>{
-    const label=filterOption();label.querySelector('span').textContent='Только различия';
-    label.classList.add('comparison-differences');
-    const input=label.querySelector('input');input.className='comparison-only-differences';input.checked=checked;input.setAttribute('role','switch');
+  define('comparisonSwitch','Переключатель сравнения','catalog-comparison',({text,inputClass,checked=false}={})=>{
+    const label=filterOption();label.querySelector('span').textContent=text;
+    label.classList.add('comparison-switch');
+    const input=label.querySelector('input');input.className=`comparison-switch-input ${inputClass}`;
+    input.checked=checked;input.setAttribute('role','switch');
     return label;
+  });
+  define('comparisonProductCard','Карточка товара в сравнении','catalog-comparison',({product,actions}={})=>{
+    const card=node('div','comparison-card-content');
+    if(product.image)card.append(component('photo',product));
+    card.append(node('span','comparison-product-name',product.name),component('comparisonPrice',product),actions);
+    return card;
+  });
+  define('comparisonSuggestions','Подбор товаров для сравнения','catalog-comparison',({category,products,onSelect,onDismiss}={})=>{
+    const root=node('section','comparison-suggestions');
+    root.setAttribute('aria-label','Подбор товаров для сравнения');
+    root.dataset.telemetryPlacement=`comparison.suggestions.${category}`;
+    root.dataset.categoryId=category;
+    root.dataset.telemetryExposure='suggestions';
+    const track=node('div','comparison-picker-track');
+    for(const product of products){
+      const card=node('div','comparison-picker-card');
+      card.dataset.productId=product.id;
+      card.dataset.telemetryId='suggestion.card';
+      card.dataset.telemetryName=product.name;
+      const select=comparisonControl(node('button','comparison-picker-select','в сравнение'),'comparison.add',category,product,'comparison.picker');
+      select.type='button';
+      select.setAttribute('aria-label',`Добавить в сравнение: ${product.name}`);
+      select.addEventListener('click',()=>onSelect(product));
+      let actions=select;
+      if(onDismiss){
+        const dismiss=component('remove',{onRemove:()=>onDismiss(product)});
+        dismiss.className='comparison-picker-dismiss';
+        dismiss.setAttribute('aria-label',`Удалить рекомендацию: ${product.name}`);
+        dismiss.setAttribute('aria-description','Убрать рекомендацию');
+        select.setAttribute('aria-description','Добавить товар в сравнение');
+        actions=node('div','comparison-picker-actions');
+        actions.append(dismiss,select);
+      }
+      card.append(component('comparisonProductCard',{product,actions}));
+      track.append(card);
+    }
+    root.append(track);
+    return root;
   });
   define('comparisonGroup','Заголовок секции сравнения','catalog-comparison',({title='Общие параметры',expanded=true,onToggle}={})=>{
     const button=controlElement('filter-heading',{type:'button','aria-expanded':String(expanded)},{text:title});
@@ -1253,6 +1290,44 @@ const catalogUI = (() => {
     ['Дополнительная информация',['virtualization','features'],'additional']
   ];
   let comparisonInstance=0;
+  const comparisonColumnWidth=280;
+  function bindComparisonHeaderDrag(viewport,header){
+    let drag=null,suppressClick=false;
+    header.addEventListener('dragstart',event=>event.preventDefault());
+    viewport.addEventListener('pointerdown',event=>{
+      suppressClick=false;
+      if(event.pointerType!=='mouse' || event.button!==0 || !header.contains(event.target) || viewport.scrollWidth<=viewport.clientWidth)return;
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:viewport.scrollLeft,moved:false};
+    });
+    viewport.addEventListener('pointermove',event=>{
+      if(!drag || event.pointerId!==drag.id)return;
+      const dx=event.clientX-drag.x;
+      if(!drag.moved && Math.abs(dx)>5 && Math.abs(dx)>Math.abs(event.clientY-drag.y)){
+        drag.moved=true;
+        viewport.setPointerCapture(event.pointerId);
+        viewport.classList.add('is-dragging');
+      }
+      if(drag.moved){
+        event.preventDefault();
+        viewport.scrollLeft=drag.left-dx;
+      }
+    });
+    function finish(event){
+      if(!drag || event.pointerId!==drag.id)return;
+      suppressClick=drag.moved;
+      drag=null;
+      viewport.classList.remove('is-dragging');
+      if(viewport.hasPointerCapture(event.pointerId))viewport.releasePointerCapture(event.pointerId);
+    }
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(type,finish);
+    viewport.addEventListener('pointerleave',event=>{if(drag && !drag.moved)finish(event);});
+    viewport.addEventListener('click',event=>{
+      if(!suppressClick || event.detail===0)return;
+      suppressClick=false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },true);
+  }
   const comparisonCategoryNames={processor:'Процессоры',motherboard:'Материнские платы','power-supply':'Блоки питания',case:'Корпуса',gpu:'Видеокарты'};
   define('comparisonCategories','Категории сравнения','catalog-comparison',({category,categories=[],counts={},onCategory,onCloseCategory}={})=>{
     const result=node('div','comparison-categories');result.setAttribute('aria-label','Категории сравнения');
@@ -1264,8 +1339,9 @@ const catalogUI = (() => {
     }
     return result;
   });
-  function comparisonTable({category,products=[],onRemove,onClose,onSelect,selectedProduct,onlyDifferences=false,categories=[category],counts={},onCategory,onClear,onCloseCategory,undoCategory,onUndo,hasActive=true,collapsedGroups=[],onCompare,browseProducts,getBuildState=()=>window.configuratorState || {},browseOpen=false,browseScrollLeft=0,browseFocusId,browsePositions,revealProductId,tableScrollLeft=0,tableScrollTop=0,onMeasure=()=>{},comparisonId,telemetry=false}={}) {
+  function comparisonTable({category,products=[],onRemove,onClose,onSelect,selectedProduct,onlyDifferences=false,categories=[category],counts={},onCategory,onClear,onCloseCategory,undoCategory,onUndo,hasActive=true,collapsedGroups=[],onCompare,onDismissSuggestion,browseProducts,dismissedSuggestionIds=[],getBuildState=()=>window.configuratorState || {},browseOpen=false,browseFocusId,focusDismiss=false,revealAddedProduct=false,previousSuggestionLeft,tableScrollLeft=0,tableScrollTop=0,onMeasure=()=>{},comparisonId,telemetry=false}={}) {
     const root=node('section','catalog-comparison');
+    const inConfigurator=document.body.classList.contains('configurator-page');
     root.dataset.dsComponent='catalog.comparison';
     root.dataset.comparisonContext=telemetry?'working':'isolated';
     root.dataset.comparisonId=comparisonId || '';
@@ -1275,8 +1351,16 @@ const catalogUI = (() => {
     const instance=++comparisonInstance;
     const collapsed=new Set(collapsedGroups);
     root.comparisonCollapsedGroups=collapsed;
-    const label=component('comparisonDifferences',{checked:onlyDifferences});
-    const toolbar=node('div','comparison-toolbar');toolbar.append(component('comparisonCategories',{category,categories,counts,onCategory,onCloseCategory}),label);
+    const label=component('comparisonSwitch',{text:'Только различия',inputClass:'comparison-only-differences',checked:onlyDifferences});
+    label.classList.add('comparison-differences');
+    const toolbar=node('div','comparison-toolbar');
+    const switches=node('div','comparison-switches');
+    const browseLabel=component('comparisonSwitch',{text:'Рекомендации',inputClass:'comparison-browse',checked:hasActive && browseOpen});
+    const browse=comparisonControl(browseLabel.querySelector('input'),'comparison.browse',category);
+    browse.disabled=!hasActive;
+    browse.addEventListener('change',()=>{showPicker(browse.checked);onMeasure('browse',{expanded:browse.checked});});
+    switches.append(label,browseLabel);
+    toolbar.append(component('comparisonCategories',{category,categories,counts,onCategory,onCloseCategory}),switches);
     const toggle=label.querySelector('input');toggle.disabled=!hasActive;
     comparisonControl(toggle,'comparison.differences',category);
     const close=comparisonControl(component('comparisonClose',{onClose}),'comparison.close',category);
@@ -1286,25 +1370,35 @@ const catalogUI = (() => {
     const viewport=node('div','comparison-viewport');viewport.dataset.comparisonScroll='table';scrollRail.dataset.comparisonScrollControl='y';horizontalRail.dataset.comparisonScrollControl='x';viewport.tabIndex=0;viewport.setAttribute('aria-label','Таблица сравнения, прокрутка');
     bindScrollRail(scrollRail,viewport);bindScrollRail(horizontalRail,viewport,'x');
     const table=node('table','comparison-table');
-    table.style.setProperty('--comparison-columns',products.length);table.classList.toggle('is-empty',!products.length);
+    table.style.setProperty('--comparison-columns',products.length);
+    table.style.setProperty('--comparison-column-width',`${comparisonColumnWidth}px`);
+    table.classList.toggle('has-recommendations',hasActive);
     const caption=node('caption','comparison-caption','Характеристики товаров');
-    const columns=node('colgroup');for(const product of products) {const col=node('col');col.style.width='270px';columns.append(col);}columns.append(node('col'));
-    const head=node('thead'),heading=node('tr');
+    const columns=node('colgroup'),head=node('thead'),heading=node('tr');
+    const columnCount=products.length+1;
+    for(const product of products)columns.append(node('col','comparison-product-column'));
+    columns.append(node('col'));
     for(const product of products) {
       const cell=node('th','comparison-product');cell.scope='col';
-      const info=node('div','comparison-product-info');
-      if(product.image) info.append(component('photo',product));
-      info.append(node('span','comparison-product-name',product.name));cell.append(info);
-      const bar=node('div','comparison-product-bar');const price=component('comparisonPrice',product);bar.append(price);
-      const actions=node('div','selected-controls comparison-actions');bar.append(actions);cell.append(bar);
-      actions.append(component('favorite'));
-      if(onRemove) {const remove=component('remove',{kind:{motherboard:'board','power-supply':'power'}[category] || category});remove.classList.add('comparison-remove');comparisonControl(remove,'comparison.remove',category,product);remove.setAttribute('aria-label',`Убрать из сравнения: ${product.name}`);remove.addEventListener('click',()=>onRemove(product));actions.append(remove);}
-      actions.append(component('comparisonAdd',{product,selected:selectedProduct?.id===product.id,onSelect}));
+      const actions=node('div','selected-controls comparison-actions');
+      const favorite=component('favorite');
+      if(inConfigurator)favorite.setAttribute('aria-description','В избранное');
+      actions.append(favorite);
+      if(onRemove){
+        const remove=component('remove',{kind:{motherboard:'board','power-supply':'power'}[category] || category});
+        remove.classList.add('comparison-remove');
+        comparisonControl(remove,'comparison.remove',category,product);
+        remove.setAttribute('aria-label',`Убрать из сравнения: ${product.name}`);
+        if(inConfigurator)remove.setAttribute('aria-description','Убрать товар из сравнения');
+        remove.addEventListener('click',()=>onRemove(product));
+        actions.append(remove);
+      }
+      actions.append(component('comparisonAdd',{product,selected:selectedProduct?.id===product.id,onSelect,showTooltip:inConfigurator}));
+      cell.append(component('comparisonProductCard',{product,actions}));
       heading.append(cell);
     }
     const filler=node('td','comparison-fill');
-    const browse=comparisonControl(component('comparisonBrowse',{onBrowse:()=>{showPicker(!root.comparisonBrowseOpen);onMeasure('browse',{expanded:root.comparisonBrowseOpen});}}),'comparison.browse',category);heading.append(filler);
-    toolbar.insertBefore(browse,label);browse.disabled=!hasActive;
+    heading.append(filler);
     const clearSet=node('button','comparison-clear','Очистить сравнение');clearSet.type='button';comparisonControl(clearSet,'comparison.clear',category);clearSet.disabled=!hasActive || !products.length;clearSet.addEventListener('click',()=>onClear?.(category));toolbar.append(clearSet);
     const undoNotice=node('div','comparison-undo-notice');undoNotice.hidden=!undoCategory;undoNotice.setAttribute('role','status');
     if(undoCategory){const undo=node('button','comparison-undo','Отменить');undo.type='button';comparisonControl(undo,'comparison.category.restore',undoCategory);undo.addEventListener('click',()=>onUndo?.());undoNotice.append(undo,node('span','',`Закрыта вкладка «${comparisonCategoryNames[undoCategory]}»`));}
@@ -1313,71 +1407,104 @@ const catalogUI = (() => {
     previousArrow.classList.add('comparison-header-arrow');nextArrow.classList.add('comparison-header-arrow');
     previousArrow.setAttribute('aria-label','Предыдущие товары в сравнении');nextArrow.setAttribute('aria-label','Следующие товары в сравнении');
     function pageHeader(direction) {
-      const maximum=Math.max(0,viewport.scrollWidth-viewport.clientWidth),left=viewport.scrollLeft;
-      const step=Math.max(1,Math.floor((viewport.clientWidth-118)/270))*270;
-      viewport.scrollLeft=direction>0 && left>=maximum-1 ? 0 : Math.max(0,Math.min(maximum,(direction>0 ? Math.floor(left/270) : Math.ceil(left/270))*270+direction*step));
+      if(root.comparisonBrowseOpen){
+        viewport.scrollLeft+=direction*Math.ceil(viewport.clientWidth/2);
+        return;
+      }
+      const maximum=Math.max(0,products.length*comparisonColumnWidth-viewport.clientWidth),left=viewport.scrollLeft;
+      const step=Math.max(1,Math.floor((viewport.clientWidth-118)/comparisonColumnWidth))*comparisonColumnWidth;
+      viewport.scrollLeft=direction>0 && left>=maximum-1 ? 0 : Math.max(0,Math.min(maximum,(direction>0 ? Math.floor(left/comparisonColumnWidth) : Math.ceil(left/comparisonColumnWidth))*comparisonColumnWidth+direction*step));
     }
     previousArrow.addEventListener('click',()=>pageHeader(-1));nextArrow.addEventListener('click',()=>pageHeader(1));
-    const pickerHost=node('div','comparison-picker-host');pickerHost.dataset.comparisonScrollInput='table';pickerHost.hidden=true;
+    const pickerHost=node('div','comparison-picker-host');pickerHost.hidden=true;
     pickerHost.id=`comparison-picker-${instance}`;browse.setAttribute('aria-controls',pickerHost.id);
-    let strip=null,request=0,pickerScrollLeft=browseScrollLeft;
-    function releaseStrip() {if(strip){pickerScrollLeft=strip.querySelector('.build-board-track').scrollLeft;strip.destroy();prototypeImages.release(strip);strip=null;}}
+    if(inConfigurator)bindComparisonHeaderDrag(viewport,head);
+    let strip=null,request=0,restorePickerPosition=browseOpen;
+    function releaseStrip() {if(strip){prototypeImages.release(strip);strip=null;}}
     async function showPicker(open) {
       const current=++request;
-      root.comparisonBrowseOpen=open;pickerHost.hidden=!open;browse.setAttribute('aria-expanded',String(open));
-      if(!open){syncScrollMetrics();return;}
-      releaseStrip();pickerHost.replaceChildren(node('p','comparison-picker-status','Загрузка товаров…'));syncScrollMetrics();
+      releaseStrip();
+      root.comparisonBrowseOpen=open;pickerHost.hidden=!open;browse.checked=open;
+      scrollFrame.classList.toggle('is-browsing',open);
+      if(!open){
+        restorePickerPosition=false;
+        table.style.removeProperty('--comparison-picker-count');
+        pickerHost.replaceChildren();syncHeaderTools();return;
+      }
+      syncScrollMetrics();
+      pickerHost.replaceChildren(node('p','comparison-picker-status','Загрузка товаров…'));
       try {
         const candidates=browseProducts || await catalogLoader.data(category);
         if(current!==request || !root.isConnected)return;
-        const comparedIds=new Set(products.map(product=>product.id));
-        const items=catalogUI.quickPickerItems(category,candidates,getBuildState()).filter(product=>!comparedIds.has(product.id));
-        if(!items.length){pickerHost.replaceChildren(node('p','comparison-picker-status','Нет товаров для добавления'));if(browseFocusId)browse.focus({preventScroll:true});syncScrollMetrics();return;}
-        strip=component('boardSuggestions',{category,products:items,selectionTarget:'comparison',onSelect(product){
-          if(products.some(item=>item.id===product.id))return;
-          const index=items.findIndex(item=>item.id===product.id);
-          onCompare?.(product,(items[index+1] || items[index-1])?.id || product.id);
-        }});
+        const excludedIds=new Set([...products.map(product=>product.id),...dismissedSuggestionIds]);
+        const available=catalogUI.quickPickerItems(category,candidates,getBuildState()).filter(product=>!excludedIds.has(product.id));
+        const items=inConfigurator ? available.slice(0,4) : available;
+        if(!items.length){
+          if(inConfigurator)pickerHost.replaceChildren();
+          else pickerHost.replaceChildren(node('p','comparison-picker-status','Нет товаров для добавления'));
+          if(browseFocusId)browse.focus({preventScroll:true});
+          return;
+        }
+        strip=component('comparisonSuggestions',{
+          category,products:items,
+          onSelect(product){
+            if(products.some(item=>item.id===product.id))return;
+            const index=items.findIndex(item=>item.id===product.id);
+            onCompare?.(product,(items[index+1] || items[index-1])?.id || product.id);
+          },
+          onDismiss:inConfigurator && onDismissSuggestion ? product=>{
+            const index=available.indexOf(product);
+            onDismissSuggestion(product,(available[index+1] || available[index-1])?.id);
+          } : undefined
+        });
         strip.dataset.comparisonContext=telemetry?'working':'isolated';
-        strip.querySelectorAll('.build-board-add').forEach(button=>{const product=items.find(item=>item.id===button.closest('[data-product-id]').dataset.productId);comparisonControl(button,'comparison.add',category,product,'comparison.picker');});
         pickerHost.replaceChildren(strip);
-        strip.querySelector('.build-board-track').scrollLeft=pickerScrollLeft;
-        if(browsePositions){strip.animateShift(browsePositions);browsePositions=null;}
+        if(inConfigurator){
+          table.style.setProperty('--comparison-picker-count',items.length);
+          if(restorePickerPosition){
+            moveComparisonToSavedPosition();
+            restorePickerPosition=false;
+          }
+          syncScrollMetrics();
+        }
         if(browseFocusId){
-          const card=Array.from(strip.querySelectorAll('.build-board-card')).find(card=>card.dataset.productId===browseFocusId);
-          const next=card?.querySelector('.build-board-add') || strip.querySelector('.build-board-add') || browse;
+          const bounds=viewport.getBoundingClientRect();
+          const selector=focusDismiss ? '.comparison-picker-dismiss' : '.comparison-picker-select';
+          const choices=Array.from(strip.querySelectorAll(selector)).filter(button=>{
+            if(!button.offsetWidth)return false;
+            if(!inConfigurator)return true;
+            const rect=button.getBoundingClientRect();
+            return rect.left>=bounds.left && rect.right<=bounds.right;
+          });
+          const next=choices.find(button=>button.closest('.comparison-picker-card').dataset.productId===String(browseFocusId)) || choices[0] || browse;
           next.focus({preventScroll:true});browseFocusId=null;
         }
-        syncScrollMetrics();
+        if(inConfigurator && Number.isFinite(previousSuggestionLeft)){
+          const offset=previousSuggestionLeft-strip.getBoundingClientRect().left;
+          previousSuggestionLeft=undefined;
+          if(Math.abs(offset)>0.5 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+            strip.animate([{transform:`translateX(${offset}px)`},{transform:'translateX(0)'}],{duration:220,easing:'ease-out'});
+          }
+        }
       } catch(error) {
         if(current!==request || !root.isConnected)return;
         const retry=node('button','catalog-action-button','Повторить');retry.type='button';retry.addEventListener('click',()=>showPicker(true));
-        pickerHost.replaceChildren(node('p','comparison-picker-status','Не удалось загрузить товары'),retry);syncScrollMetrics();
+        pickerHost.replaceChildren(node('p','comparison-picker-status','Не удалось загрузить товары'),retry);
       }
     }
-    pickerHost.addEventListener('wheel',event=>{
-      if(event.shiftKey || Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
-      const unit=event.deltaMode===1 ? 16 : event.deltaMode===2 ? viewport.clientHeight : 1;
-      event.preventDefault();viewport.scrollTop+=event.deltaY*unit;
-    },{passive:false});
-    function dismissPicker(event) {
-      if(root.comparisonBrowseOpen && root.isConnected && !pickerHost.contains(event.target) && !toolbar.contains(event.target) && !head.contains(event.target) && !undoNotice.contains(event.target))showPicker(false);
-    }
-    document.addEventListener('click',dismissPicker,true);
     root.closePicker=()=>{showPicker(false);browse.focus({preventScroll:true});};
-    root.addEventListener('keydown',event=>{if(event.key==='Escape' && root.comparisonBrowseOpen){event.preventDefault();event.stopPropagation();showPicker(false);browse.focus({preventScroll:true});}});
-    table.addEventListener('focusin',event=>{
-      if(!root.comparisonBrowseOpen || head.contains(event.target))return;
-      const box=event.target.getBoundingClientRect(),overlay=pickerHost.getBoundingClientRect();
-      if(box.bottom>overlay.top && box.top<overlay.bottom)browse.focus({preventScroll:true});
-    });
+    root.addEventListener('keydown',event=>{if(event.key==='Escape' && root.comparisonBrowseOpen){event.preventDefault();event.stopPropagation();root.closePicker();}});
+    filler.append(pickerHost);
     head.append(heading);table.append(caption,columns,head);viewport.append(table);scrollFrame.append(viewport,previousArrow,nextArrow,scrollRail,horizontalRail);
     function syncHeaderTools() {
       const height=heading.getBoundingClientRect().height,width=viewport.clientWidth;
-      const natural=products.length*270;
-      const overflow=viewport.scrollWidth>width+1;
-      previousArrow.hidden=!overflow || viewport.scrollLeft<=1;nextArrow.hidden=!overflow || natural<=width;
-      previousArrow.style.top=nextArrow.style.top=`${height/2}px`;nextArrow.style.left=`${Math.max(18,close.offsetLeft+close.offsetWidth/2-scrollFrame.offsetLeft-nextArrow.offsetWidth/2)}px`;
+      const browsing=root.comparisonBrowseOpen;
+      const showArrows=(browsing ? viewport.scrollWidth : products.length*comparisonColumnWidth)>width+1;
+      previousArrow.hidden=!showArrows || viewport.scrollLeft<=1;
+      nextArrow.hidden=!showArrows || (browsing && viewport.scrollLeft>=viewport.scrollWidth-width-1);
+      const headerWidth=inConfigurator ? scrollFrame.clientWidth : width;
+      const rightEdge=browsing ? headerWidth-nextArrow.offsetWidth : close.offsetLeft+close.offsetWidth/2-scrollFrame.offsetLeft-nextArrow.offsetWidth/2;
+      previousArrow.style.top=nextArrow.style.top=`${height/2}px`;nextArrow.style.left=`${Math.max(18,rightEdge)}px`;
       if(previousArrow.hidden && document.activeElement===previousArrow)(nextArrow.hidden ? browse : nextArrow).focus({preventScroll:true});
       if(nextArrow.hidden && document.activeElement===nextArrow)browse.focus({preventScroll:true});
     }
@@ -1386,19 +1513,15 @@ const catalogUI = (() => {
       scrollRail.update();horizontalRail.update();
     }
     function syncScrollMetrics() {
-      // Keep overflowing product columns visible without an empty trailing page.
-      const width=viewport.clientWidth;
       toolbar.style.paddingRight=`${58+clearSet.offsetWidth+12}px`;
-      const maximum=Math.max(0,products.length*270-width);
-      table.style.width=`${width+maximum}px`;
-      pickerHost.style.width=`${width}px`;
-      pickerHost.style.top=`${scrollFrame.getBoundingClientRect().top-root.getBoundingClientRect().top+heading.getBoundingClientRect().height}px`;
-      table.style.setProperty('--comparison-product-header-height',`${heading.getBoundingClientRect().height}px`);
-      table.style.setProperty('--comparison-toggle-row-height','0px');
+      const headerHeight=heading.getBoundingClientRect().height;
+      table.style.setProperty('--comparison-product-header-height',`${headerHeight}px`);
+      if(inConfigurator)root.style.setProperty('--comparison-header-height',`${headerHeight}px`);
       table.style.setProperty('--comparison-viewport-width',`${viewport.clientWidth}px`);
       const verticalOverflow=Math.max(0,viewport.scrollHeight-viewport.clientHeight),horizontalOverflow=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
       scrollRail.hidden=!verticalOverflow;horizontalRail.hidden=!horizontalOverflow;
-      scrollRail.style.height=`${Math.max(0,viewport.clientHeight-(horizontalOverflow ? horizontalRail.offsetHeight : 0))}px`;
+      scrollRail.style.top=`${headerHeight}px`;
+      scrollRail.style.height=`${Math.max(0,viewport.clientHeight-headerHeight-(horizontalOverflow ? horizontalRail.offsetHeight : 0))}px`;
       horizontalRail.style.width=`${Math.max(0,viewport.clientWidth-(verticalOverflow ? scrollRail.offsetWidth : 0))}px`;
 
       syncScrollPositions();
@@ -1409,12 +1532,16 @@ const catalogUI = (() => {
 
     function appendRow(body,row,index) {
       const heading=node('tr','comparison-parameter');
-      const title=node('th','comparison-parameter-title',row.title);title.id=`comparison-${instance}-${row.key}`;title.colSpan=products.length+1;
+      const title=node('th','comparison-parameter-title',row.title);title.id=`comparison-${instance}-${row.key}`;title.colSpan=columnCount;
       if(row.different) title.classList.add('has-difference');
       if(row.incomplete) title.append(node('small','comparison-row-incomplete','Неполные данные'));
       heading.append(title);
       const tr=node('tr','comparison-values');tr.dataset.field=row.key;tr.classList.toggle('is-different',row.different);
-      tr.append(...row.values.map(value=>{const cell=node('td','',value);cell.setAttribute('headers',title.id);return cell;}));
+      tr.append(...row.values.map(value=>{
+        const cell=node('td','',value);
+        cell.setAttribute('headers',title.id);
+        return cell;
+      }));
       const filler=node('td','comparison-fill');filler.setAttribute('aria-hidden','true');tr.append(filler);
       for(const element of [heading,tr]) element.classList.toggle('is-shaded',index%2===0);
       body.append(heading,tr);
@@ -1431,7 +1558,7 @@ const catalogUI = (() => {
         const groupRows=keys.map(key=>rows.find(row=>row.key===key)).filter(Boolean);
         if(!groupRows.length || !products.length) continue;
         const body=node('tbody','comparison-group');body.dataset.group=name;
-        const tr=node('tr','comparison-group-heading'),cell=node('th');cell.colSpan=products.length+1;
+        const tr=node('tr','comparison-group-heading'),cell=node('th');cell.colSpan=columnCount;
         const groupId=category+'.'+groupKey;
         const button=comparisonControl(component('comparisonGroup',{title:name,expanded:!collapsed.has(name),onToggle(open){if(open)collapsed.delete(name);else collapsed.add(name);sync();onMeasure('group',{target_id:groupId,target_name:name,expanded:open});}}),'comparison.group',category);button.dataset.telemetryTarget=groupId;
         const content=[];
@@ -1443,36 +1570,45 @@ const catalogUI = (() => {
       empty.hidden=products.length<2 || rows.length>0;
       empty.textContent=products.length>=2 && !rows.length ? 'Доказанных технических отличий нет' : '';
     }
-    root.destroy=()=>{if(telemetry && window.__studyInstalled)window.dispatchEvent(new CustomEvent('prototype:telemetry',{detail:{type:'comparison.unwatch',element:root}}));++request;document.removeEventListener('click',dismissPicker,true);resize.disconnect();scrollRail.destroy();horizontalRail.destroy();viewport.removeEventListener('scroll',syncScrollPositions);releaseStrip();};
-    toggle.addEventListener('change',()=>{render();onMeasure('differences',{selected:toggle.checked});});root.append(close,toolbar,undoNotice,pickerHost,scrollFrame,empty);render();
-    requestAnimationFrame(()=>{if(!root.isConnected)return;syncScrollMetrics();viewport.scrollLeft=tableScrollLeft;viewport.scrollTop=tableScrollTop;if(revealProductId){const index=products.findIndex(p=>p.id===revealProductId);if(index>=0)viewport.scrollLeft=Math.max(0,Math.ceil(((index+1)*270-viewport.clientWidth)/270)*270);}});
-    if(browseOpen) queueMicrotask(()=>showPicker(true));
+    root.destroy=()=>{if(telemetry && window.__studyInstalled)window.dispatchEvent(new CustomEvent('prototype:telemetry',{detail:{type:'comparison.unwatch',element:root}}));++request;resize.disconnect();scrollRail.destroy();horizontalRail.destroy();viewport.removeEventListener('scroll',syncScrollPositions);releaseStrip();};
+    toggle.addEventListener('change',()=>{render();onMeasure('differences',{selected:toggle.checked});});root.append(close,toolbar,undoNotice,scrollFrame,empty);render();
+    function moveComparisonToSavedPosition(){
+      viewport.scrollLeft=revealAddedProduct && !inConfigurator ? viewport.scrollWidth : tableScrollLeft;
+    }
+    requestAnimationFrame(()=>{
+      if(!root.isConnected)return;
+      syncScrollMetrics();
+      moveComparisonToSavedPosition();
+      viewport.scrollTop=tableScrollTop;
+    });
+    if(hasActive && browseOpen) queueMicrotask(()=>showPicker(true));
     return root;
   }
   define('comparison','Таблица сравнения','catalog-comparison',comparisonTable);
   // Shared tab/set controller for the working catalogs and the isolated DS sample.
   define('comparisonWorkspace','Наборы сравнения','',({sets=new Map(),tabs=new Set(),settings=new Map(),history={},getProducts,getSelected,getBuildState,onSelect,onChange,onExit,telemetry=false}={})=>{
     const host=node('div','comparison-host');let active=null,lastCategory='processor',comparisonId=null;
+    const inConfigurator=document.body.classList.contains('configurator-page');
     function report(action,id=active,extra={}){if(telemetry)comparisonReport(action,id,[...items(id).values()],{comparison_id:comparisonId,placement_id:'comparison.table',...extra});}
     function items(id){if(!sets.has(id))sets.set(id,new Map());return sets.get(id);}
     function capture(){
       const previous=host.firstElementChild;if(!previous || !active)return;
       const viewport=previous.querySelector('.comparison-viewport');
-      settings.set(active,{onlyDifferences:previous.querySelector('.comparison-only-differences').checked,
+      settings.set(active,{...settings.get(active),onlyDifferences:previous.querySelector('.comparison-only-differences').checked,
         collapsedGroups:[...previous.comparisonCollapsedGroups],browseOpen:!!previous.comparisonBrowseOpen,
-        browseScrollLeft:previous.querySelector('.build-board-track')?.scrollLeft ?? settings.get(active)?.browseScrollLeft ?? 0,
         tableScrollLeft:viewport.scrollLeft,tableScrollTop:viewport.scrollTop});
     }
     function syncSelected(){const selected=getSelected?.(active);host.querySelectorAll('.comparison-add').forEach(button=>button.setSelected(String(selected?.id)===button.dataset.productId));}
-    function render({focus=false,focusId,revealProductId}={}){
-      const previous=host.firstElementChild;const positions=focusId ? previous?.querySelector('.build-board-suggestions')?.cardPositions() : null;
-      previous?.destroy();
+    function suggestionLeft(){return host.querySelector('.comparison-suggestions')?.getBoundingClientRect().left;}
+    function render({focus=false,focusId,focusDismiss=false,revealAddedProduct=false,previousSuggestionLeft,openEmptyPicker=false}={}){
+      host.firstElementChild?.destroy();
       const category=active || lastCategory,products=active ? [...items(active).values()] : [];
       const state=active ? settings.get(active) || {} : {};
+      const browseOpen=state.browseOpen || (inConfigurator && openEmptyPicker && !!active && products.length===0);
       const root=component('comparison',{category,categories:[...tabs],counts:Object.fromEntries([...tabs].map(id=>[id,items(id).size])),products,
-        ...state,telemetry,comparisonId,onMeasure:(action,extra)=>report(action,category,extra),hasActive:!!active,undoCategory:history.closed?.category,browseFocusId:focusId,browsePositions:positions,revealProductId,
+        ...state,browseOpen,telemetry,comparisonId,onMeasure:(action,extra)=>report(action,category,extra),hasActive:!!active,undoCategory:history.closed?.category,browseFocusId:focusId,focusDismiss,revealAddedProduct,previousSuggestionLeft,
         browseProducts:getProducts?.(category),getBuildState,selectedProduct:getSelected?.(category),onClose:onExit,
-        onCategory(id){if(id===active)return;const previous=active;capture();active=id;lastCategory=id;render({focus:true});report('category',id,{source_category:previous});},
+        onCategory(id){if(id===active)return;const previous=active;capture();active=id;lastCategory=id;render({focus:true,openEmptyPicker:true});report('category',id,{source_category:previous});},
         onClear(id){if(!items(id).size)return;capture();const previous_products=[...items(id).values()].map(({id,name})=>({id,name}));items(id).clear();onChange?.(id);render({focus:true});report('clear',id,{previous_products});},
         onCloseCategory(id){
           capture();history.closed={category:id,index:[...tabs].indexOf(id),products:new Map(items(id)),settings:{...settings.get(id)}};
@@ -1486,14 +1622,43 @@ const catalogUI = (() => {
           sets.set(snapshot.category,new Map(snapshot.products));settings.set(snapshot.category,snapshot.settings);
           active=lastCategory=snapshot.category;history.closed=null;onChange?.(active);render({focus:true});report('category.restore');
         },
-        onCompare(product,nextId){if(product.category!==active || items(active).has(product.id))return;capture();items(active).set(product.id,product);onChange?.(active);render({focusId:nextId,revealProductId:product.id});report('add',active,{product_id:product.id,name:product.name,placement_id:'comparison.picker'});},
-        onRemove(product){if(!items(active).has(product.id))return;capture();items(active).delete(product.id);onChange?.(active);render({focus:true});report('remove',active,{product_id:product.id,name:product.name});},
+        onCompare(product,nextId){
+          if(product.category!==active || items(active).has(product.id))return;
+          const previousSuggestionLeft=suggestionLeft();
+          capture();
+          items(active).set(product.id,product);
+          onChange?.(active);
+          render({focusId:nextId,revealAddedProduct:true,previousSuggestionLeft});
+          report('add',active,{product_id:product.id,name:product.name,placement_id:'comparison.picker'});
+        },
+        onDismissSuggestion(product,nextId){
+          capture();
+          const state=settings.get(category) || {};
+          settings.set(category,{...state,dismissedSuggestionIds:[...(state.dismissedSuggestionIds || []),product.id]});
+          onChange?.(category);
+          render({focusId:nextId ?? product.id,focusDismiss:true});
+        },
+        onRemove(product){
+          if(!items(active).has(product.id))return;
+          const previousSuggestionLeft=suggestionLeft();
+          capture();
+          items(active).delete(product.id);
+          onChange?.(active);
+          render({focus:true,previousSuggestionLeft});
+          report('remove',active,{product_id:product.id,name:product.name});
+        },
         onSelect(product){onSelect?.(product,active);syncSelected();}});
       root.dataset.category=active || '';host.replaceChildren(root);
       if(telemetry && window.__studyInstalled)window.dispatchEvent(new CustomEvent('prototype:telemetry',{detail:{type:'comparison.watch',element:root,category,comparison_id:comparisonId,products:products.map(({id,name})=>({id,name}))}}));
       if(focus)(root.querySelector('.comparison-category-chip.is-active .comparison-category-select') || root.querySelector('.comparison-undo') || root.querySelector('.comparison-close')).focus({preventScroll:true});
     }
-    host.open=(id,instance,resume)=>{comparisonId=instance;active=resume ? resume.active : id;lastCategory=resume?.lastCategory || id;if(!resume){tabs.add(id);items(id);if(history.closed?.category===id)history.closed=null;}render({focus:true});};
+    host.open=(id,instance,resume)=>{
+      comparisonId=instance;
+      active=resume ? resume.active : id;
+      lastCategory=resume?.lastCategory || id;
+      if(!resume){tabs.add(id);items(id);if(history.closed?.category===id)history.closed=null;}
+      render({focus:true,openEmptyPicker:!resume});
+    };
     host.snapshot=()=>({active,lastCategory,comparisonId});
     host.capture=capture;host.syncSelected=syncSelected;
     host.comparisonData=()=>({category:active || lastCategory,products:[...items(active || lastCategory).values()].map(({id,name})=>({id,name})),comparison_id:comparisonId});
@@ -1518,7 +1683,9 @@ const catalogUI = (() => {
     if(!isCurrent() || revision!==comparisonRevision)return null;
     const resolve=(id,ids)=>new Map((Array.isArray(ids) ? ids : []).map(key=>catalogs.get(id)?.get(key)).filter(Boolean).map(item=>[item.id,item]));
     const clean=value=>({onlyDifferences:value?.onlyDifferences===true,collapsedGroups:Array.isArray(value?.collapsedGroups) ? value.collapsedGroups.filter(x=>typeof x==='string') : [],
-      browseOpen:value?.browseOpen===true,...Object.fromEntries(['browseScrollLeft','tableScrollLeft','tableScrollTop'].map(key=>[key,Number.isFinite(value?.[key]) ? Math.max(0,value[key]) : 0]))});
+      browseOpen:value?.browseOpen===true,
+      dismissedSuggestionIds:Array.isArray(value?.dismissedSuggestionIds) ? value.dismissedSuggestionIds.filter(id=>typeof id==='string' || Number.isFinite(id)) : [],
+      ...Object.fromEntries(['tableScrollLeft','tableScrollTop'].map(key=>[key,Number.isFinite(value?.[key]) ? Math.max(0,value[key]) : 0]))});
     for(const [id,products] of entries)sets.set(id,resolve(id,products));
     for(const entry of snapshot.settings)if(Array.isArray(entry) && valid(entry[0]))settings.set(entry[0],clean(entry[1]));
     const tabs=snapshot.tabs.filter(valid),closed=snapshot.closed;

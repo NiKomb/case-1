@@ -25,18 +25,18 @@
     const positions=Array.from(items,item=>{const rect=item.getBoundingClientRect();return direction<0 ? rect.left-origin : rect.right-origin-width;});
     return direction<0 ? positions.find(position=>position>=wanted-1) ?? maximum : positions.filter(position=>position<=wanted+1).pop() ?? 0;
   };
-  catalogUI.components.boardSuggestions = {id:'boardSuggestions', title:'Быстрый подбор комплектующих', context:'configurator', create({products = [], category = 'motherboard', onSelect = () => {}, selectedIds = [], selectionTarget = 'build'} = {}) {
+  catalogUI.components.boardSuggestions = {id:'boardSuggestions', title:'Быстрый подбор комплектующих', context:'configurator', create({products = [], category = 'motherboard', onSelect = () => {}, selectedIds = []} = {}) {
     const root = node('section', 'build-board-suggestions');
-    root.dataset.telemetryPlacement=(selectionTarget === 'comparison' ? 'comparison.suggestions.' : 'configurator.suggestions.')+category;root.dataset.categoryId=category;root.dataset.telemetryExposure='suggestions';
+    root.dataset.telemetryPlacement='configurator.suggestions.'+category;root.dataset.categoryId=category;root.dataset.telemetryExposure='suggestions';
     root.setAttribute('aria-label', 'Быстрый подбор комплектующих');
     const track = node('div', 'build-board-track');track.dataset.telemetryScroll='configurator.suggestions';
     for (const board of products) {
       const name = ({motherboard:'Материнская плата ', 'power-supply':'Блок питания ', case:'Корпус '}[category] || '') + board.name;
       const card = node('div', 'build-board-card'); card.dataset.productId = board.id;card.dataset.telemetryId='suggestion.card';card.dataset.telemetryName=board.name;
-      const add = node('button', 'build-board-add'); add.type = 'button';add.dataset.telemetryId=selectionTarget === 'comparison' ? 'suggestion.compare' : 'suggestion.select';
+      const add = node('button', 'build-board-add'); add.type = 'button';add.dataset.telemetryId='suggestion.select';
       const selected = selectedIds.includes(board.id);
       add.disabled = selected;
-      add.setAttribute('aria-label', `${selected ? 'Уже в сравнении' : selectionTarget === 'comparison' ? 'Добавить в сравнение' : 'Добавить в сборку'}: ${name}`);
+      add.setAttribute('aria-label', `${selected ? 'Уже в сравнении' : 'Добавить в сборку'}: ${name}`);
       const image = node('img', 'build-board-image'); image.alt = ''; image.draggable = false;
       prototypeImages.defer(image, board.image);
       const info = node('div', 'build-board-info');
@@ -47,6 +47,10 @@
       track.append(card);
     }
     const viewport = node('div', 'build-board-viewport');
+    catalogUI.bindSuggestionRail(root,viewport,track);
+    return root;
+  }};
+  catalogUI.bindSuggestionRail = (root,viewport,track) => {
     const previous = catalogUI.railArrow('previous'), next = catalogUI.railArrow('next');
     previous.dataset.telemetryId='suggestion.previous';next.dataset.telemetryId='suggestion.next';
     viewport.append(track, previous, next); root.append(viewport);
@@ -58,8 +62,8 @@
       const focused = root.getRootNode().activeElement;
       next.hidden = maximum() <= 1;
       previous.hidden = next.hidden || track.scrollLeft <= 1;
-      if (previous.hidden && focused === previous) (next.hidden ? track.querySelector('.build-board-add') : next)?.focus({preventScroll:true});
-      if (next.hidden && focused === next) track.querySelector('.build-board-add')?.focus({preventScroll:true});
+      if (previous.hidden && focused === previous) (next.hidden ? track.querySelector('button') : next)?.focus({preventScroll:true});
+      if (next.hidden && focused === next) track.querySelector('button')?.focus({preventScroll:true});
     }
     function animate(left) {
       stop(); target = clamp(left);
@@ -126,8 +130,7 @@
     const resize = new ResizeObserver(() => { stop(); updateArrows(); });
     resize.observe(track);
     root.destroy = () => { stop(); stopShift(); resize.disconnect(); };
-    return root;
-  }};
+  };
   catalogUI.components.buildArticles = {id:'buildArticles', title:'Семь статей по текущей сборке', context:'configurator', create({articles = [], productIds = [], horizontal = false} = {}) {
     const items = [...new Map(articles.filter(article => article.status === 'ready').map(article => [article.articleId, article])).values()]
       .slice(0,7).map(article => {

@@ -220,15 +220,10 @@
     controls.append(catalogUI.component('comparisonAdd',{product:processorCatalog[0],selected}));
     specimen('#ds-comparison-elements',`Добавить в сборку · ${selected ? 'добавлен' : 'не добавлен'}`,controls);
   }
-  for(const compact of [false,true]) {
-    const browseTile=document.createElement('div');
-    const button=catalogUI.component('comparisonBrowse',{compact,onBrowse(){button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));}});browseTile.append(button);
-    specimen('#ds-comparison-elements',`Добавить · ${compact ? 'узкая кнопка' : 'кнопка с подписью'}`,browseTile);
-  }
   specimen('#ds-comparison-elements','Закрыть сравнение',catalogUI.component('comparisonClose'));
   const comparisonHeader=catalogUI.component('modalShell',{id:'ds-comparison-header',title:'Процессоры'}).querySelector('.processor-modal-header');
   specimen('#ds-comparison-elements','Шапка каталога',comparisonHeader);
-  for(const checked of [false,true]) specimen('#ds-comparison-elements',`Только различия · ${checked ? 'включено' : 'выключено'}`,catalogUI.component('comparisonDifferences',{checked}));
+  for(const checked of [false,true]) specimen('#ds-comparison-elements',`Только различия · ${checked ? 'включено' : 'выключено'}`,catalogUI.component('comparisonSwitch',{text:'Только различия',inputClass:'comparison-only-differences',checked}));
   for(const expanded of [true,false]) specimen('#ds-comparison-elements',`Секция · ${expanded ? 'раскрыта' : 'свёрнута'}`,catalogUI.component('comparisonGroup',{title:'Общие параметры',expanded}));
   {
     const catalogs={processor:processorCatalog,motherboard:boards,'power-supply':powerSupplies,case:cases,gpu:gpuCatalog};
