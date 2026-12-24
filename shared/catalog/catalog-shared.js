@@ -108,6 +108,13 @@ const productContract = (() => {
     if(category==='case') {getter('fans',()=>text(item,'fanGroups'));getter('interfaces',()=>text(item,'interfacePorts'));}
     return freeze(item);
   }
+  function comparisonRow(def,key,raw) {
+    const values=raw.map(value=>canonical(def,value));
+    const distinct=new Set(values.filter(known).map(value=>JSON.stringify(value)));
+    return {key,title:def.title,values:values.map(value=>format(def,value)),different:distinct.size>=2,incomplete:values.some(value=>!known(value))};
+  }
+  const dnsCodeField=field('dnsCode','Код товара на сайте DNS');
+  const dnsCodeRow=items=>comparisonRow(dnsCodeField,dnsCodeField.key,items.map(item=>item.dnsCode));
   function rows(category,items,onlyDifferences=false) {
     const display=[];
     for(const def of schemas[category]) {
@@ -117,11 +124,8 @@ const productContract = (() => {
         if(def.shape.standard) display.push({def:{...def,shape:{type:'string',standard:'string'},title:`Стандарт: ${def.title}`},key:def.key+'.standards',read:item=>item[def.key]==null ? null : canonical(def,item[def.key]).map(({type,standard})=>({type,standard}))});
       } else display.push({def,key:def.key,read:item=>valueFor(item,def)});
     }
-    return display.map(({def,key,read})=>{
-      const raw=items.map(read),values=raw.map(value=>canonical(def,value));
-      const distinct=new Set(values.filter(known).map(value=>JSON.stringify(value)));
-      return {key,title:def.title,values:values.map(value=>format(def,value)),different:distinct.size>=2,incomplete:values.some(value=>!known(value))};
-    }).filter(row=>!onlyDifferences || row.different);
+    return display.map(({def,key,read})=>comparisonRow(def,key,items.map(read)))
+      .filter(row=>!onlyDifferences || row.different);
   }
   function has(item,key,value) {
     const v=item[key];
@@ -132,7 +136,7 @@ const productContract = (() => {
     if(key==='pciVersion') return Number(v)===Number(value);
     return Array.isArray(v) ? v.includes(value) : String(v)===String(value);
   }
-  return {schemas,create,rows,known,canonical,format,text,has,connectorCount};
+  return {schemas,create,rows,dnsCodeRow,known,canonical,format,text,has,connectorCount};
 })();
 
 // Shared behavior for every component catalog modal.
@@ -1548,10 +1552,12 @@ const catalogUI = (() => {
     }
     function render() {
       const rows=productContract.rows(category,products,toggle.checked);
+      const codeRow=productContract.dnsCodeRow(products);
+      const showCodes=products.length>0 && (!toggle.checked || codeRow.different);
       table.querySelectorAll('tbody').forEach(body=>body.remove());
-      if(products.length && !toggle.checked) {
+      if(showCodes) {
         const codes=node('tbody','comparison-codes');
-        appendRow(codes,{key:'dnsCode',title:'Код товара на сайте DNS',values:products.map(product=>product.dnsCode ?? 'Неизвестно')},1);table.append(codes);
+        appendRow(codes,codeRow,1);table.append(codes);
       }
       const groups=category==='processor' ? processorComparisonGroups : [['Общие параметры',rows.map(row=>row.key),'general']];
       for(const [name,keys,groupKey] of groups) {
@@ -1567,8 +1573,8 @@ const catalogUI = (() => {
         groupRows.forEach((row,index)=>appendRow(body,row,index));
         content.push(...Array.from(body.children).slice(1));sync();table.append(body);
       }
-      empty.hidden=products.length<2 || rows.length>0;
-      empty.textContent=products.length>=2 && !rows.length ? 'Доказанных технических отличий нет' : '';
+      empty.hidden=products.length<2 || showCodes || rows.length>0;
+      empty.textContent=empty.hidden ? '' : 'Подтверждённых различий нет';
     }
     root.destroy=()=>{if(telemetry && window.__studyInstalled)window.dispatchEvent(new CustomEvent('prototype:telemetry',{detail:{type:'comparison.unwatch',element:root}}));++request;resize.disconnect();scrollRail.destroy();horizontalRail.destroy();viewport.removeEventListener('scroll',syncScrollPositions);releaseStrip();};
     toggle.addEventListener('change',()=>{render();onMeasure('differences',{selected:toggle.checked});});root.append(close,toolbar,undoNotice,scrollFrame,empty);render();
