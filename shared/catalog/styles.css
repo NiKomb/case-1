@@ -666,7 +666,7 @@ body.modal-open{overflow:hidden}
   height:auto;
 }
 .comparison-card-content>.catalog-photo { grid-area:photo; width:var(--comparison-photo-size); height:var(--comparison-photo-size); object-fit:contain; }
-.comparison-product-name { grid-area:name; min-width:0; max-height:100%; font:var(--type-body-small); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; overflow-wrap:anywhere; }
+.comparison-product-name { grid-area:name; min-width:0; max-height:100%; font:var(--type-body); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; overflow-wrap:anywhere; }
 .comparison-card-content>.comparison-price { grid-area:price; align-self:end; justify-self:start; max-width:100%; margin:0; }
 .configurator-page .comparison-product .comparison-price { padding-inline:8px; }
 .comparison-card-content>:is(.comparison-actions,.comparison-picker-actions,.comparison-picker-select) { grid-area:actions; align-self:end; justify-self:end; }
@@ -683,6 +683,7 @@ body.modal-open{overflow:hidden}
 .comparison-group-toggle[aria-expanded=true] .filter-arrow { transform:none; }
 .comparison-group-toggle[aria-expanded=false] .filter-arrow { transform:rotate(180deg); }
 .comparison-price { margin-top:10px; padding:4px 12px; border-radius:8px; background:var(--background-primary-surface); color:var(--club-ink,var(--text-primary)); text-align:left; }
+.comparison-price>strong { font:var(--type-h3); }
 .comparison-caption {font: var(--type-body); position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .comparison-row-incomplete {font: var(--type-caption); display:block; margin-top:4px; color:var(--text-tertiary);  }
 .comparison-actions { width:auto; flex:0 0 auto; gap:4px; }
